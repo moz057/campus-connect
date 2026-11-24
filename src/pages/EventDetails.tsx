@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -29,9 +29,12 @@ import { Empty, Loading } from "../components/Common";
 import Ticket from "../components/Ticket";
 export default function EventDetails() {
   const { id } = useParams();
-  const { state } = useLocation();
-  const listSearch = (state as { eventListSearch?: string } | null)
-    ?.eventListSearch;
+  const { key, state } = useLocation();
+  const listState = state as {
+    eventListSearch?: string;
+    fromEventList?: boolean;
+  } | null;
+  const listSearch = listState?.eventListSearch;
   const backToEvents = {
     pathname: "/events",
     search:
@@ -59,6 +62,14 @@ export default function EventDetails() {
     url: string;
   }>();
   const e = events.find((e) => e.id === id);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const eventReady = Boolean(e) && !loading;
+  useLayoutEffect(() => {
+    if (!eventReady) return;
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+    heading.current?.focus({ preventScroll: true });
+  }, [key, eventReady]);
   if (loading) return <Loading />;
   if (!e)
     return (
@@ -101,7 +112,23 @@ export default function EventDetails() {
   }
   return (
     <>
-      <Link to={backToEvents} className="back-link">
+      <Link
+        to={backToEvents}
+        className="back-link"
+        onClick={(event) => {
+          if (
+            !listState?.fromEventList ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          event.preventDefault();
+          navigate(-1);
+        }}
+      >
         <ArrowLeft size={16} />
         Back to events
       </Link>
@@ -119,7 +146,9 @@ export default function EventDetails() {
       <div className="detail-layout">
         <header className="detail-heading">
           <span className="eyebrow">{e.organization}</span>
-          <h1>{e.title}</h1>
+          <h1 ref={heading} tabIndex={-1}>
+            {e.title}
+          </h1>
           <div className="detail-summary">
             <span>
               <CalendarDays size={16} aria-hidden="true" />

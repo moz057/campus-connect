@@ -16,6 +16,7 @@ vi.mock("./lib/supabase", () => ({ configured: false, supabase: null }));
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState({}, "", "/events");
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   vi.spyOn(window, "confirm").mockReturnValue(true);
 });
 afterEach(() => {
@@ -64,7 +65,7 @@ describe("student workflows in the browser demo", () => {
   it("searches and filters upcoming events", async () => {
     render(<App />);
     expect(
-      screen.getByRole("heading", { name: /Find your next thing/ }),
+      screen.getByRole("heading", { name: "Upcoming events" }),
     ).toBeTruthy();
     expect(
       screen.getByText("Demo mode · Sample events and registrations"),
@@ -73,10 +74,12 @@ describe("student workflows in the browser demo", () => {
       target: { value: "basketball" },
     });
     expect(
-      screen.getByRole("link", { name: demoEvents[2].title }),
+      screen.getByRole("link", { name: "View event: " + demoEvents[2].title }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("link", { name: demoEvents[0].title }),
+      screen.queryByRole("link", {
+        name: "View event: " + demoEvents[0].title,
+      }),
     ).toBeNull();
     fireEvent.change(screen.getByLabelText("Search events"), {
       target: { value: "unfindable event" },
@@ -92,7 +95,7 @@ describe("student workflows in the browser demo", () => {
       screen.getByRole("textbox", { name: "Search events" }),
     );
     expect(
-      screen.getByRole("link", { name: demoEvents[0].title }),
+      screen.getByRole("link", { name: "View event: " + demoEvents[0].title }),
     ).toBeTruthy();
   });
 
@@ -107,10 +110,16 @@ describe("student workflows in the browser demo", () => {
     expect(screen.getByText("1 matching event").getAttribute("aria-live")).toBe(
       "polite",
     );
-    fireEvent.click(screen.getByRole("link", { name: demoEvents[0].title }));
     fireEvent.click(
-      await screen.findByRole("link", { name: "Back to events" }),
+      screen.getByRole("link", { name: "View event: " + demoEvents[0].title }),
     );
+    const detailHeading = await screen.findByRole("heading", {
+      name: demoEvents[0].title,
+      level: 1,
+    });
+    expect(document.activeElement).toBe(detailHeading);
+    fireEvent.click(screen.getByRole("link", { name: "Back to events" }));
+    await waitFor(() => expect(window.location.pathname).toBe("/events"));
     const filters = new URLSearchParams(window.location.search);
     expect(filters.get("q")).toBe("Tech Summit");
     expect(filters.get("category")).toBe("Technology");

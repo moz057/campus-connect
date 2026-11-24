@@ -1,76 +1,62 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, MapPin, ArrowUpRight, Users, Check } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Users } from "lucide-react";
 import type { CampusEvent } from "../lib/types";
 import { dateLabel, timeLabel, isClosed } from "../lib/utils";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
+
+const stockBanner = /^\/images\/(campus|tech|sports|culture|community)\.jpg$/;
+
 export default function EventCard({
   event: e,
   list = false,
   navigationState,
+  onOpen,
 }: {
   event: CampusEvent;
   list?: boolean;
-  navigationState?: { eventListSearch: string };
+  navigationState?: { eventListSearch: string; fromEventList: boolean };
+  onOpen: (linkId: string) => void;
 }) {
   const { profile } = useAuth();
   const { registrations } = useData();
-  const registered = registrations.some(
+  const [failedBanner, setFailedBanner] = useState<string>();
+  const registration = registrations.find(
     (r) =>
       r.event_id === e.id &&
       r.user_id === profile?.id &&
-      r.status === "registered",
+      r.status !== "cancelled",
   );
-  const full = (e.filled || 0) >= e.capacity;
+  const seats = Math.max(0, e.capacity - (e.filled ?? 0));
+  let status = seats === 1 ? "1 seat left" : seats + " seats left";
+  if (registration?.status === "registered") status = "You’re registered";
+  else if (registration?.status === "waitlisted")
+    status = "You’re on the waitlist";
+  else if (isClosed(e)) status = "Registration closed";
+  else if (seats === 0) status = "Waitlist available";
+
+  const banner = e.banner_url;
+  const linkId = "event-link-" + e.id;
   return (
     <article className={"event-card " + (list ? "event-card-list" : "")}>
-      <Link
-        to={"/events/" + e.id}
-        state={navigationState}
-        className="event-image-link"
-        aria-label={
-          e.category + (registered ? " You’re registered" : "") + ": " + e.title
-        }
-      >
-        <img
-          className="event-image"
-          src={e.banner_url || "/images/campus.jpg"}
-          alt=""
-          loading="lazy"
-          onError={(ev) => {
-            ev.currentTarget.src = "/images/campus.jpg";
-          }}
-        />
-        <div className="event-image-shade" />
-        <span
-          className={
-            "category-badge category-" + e.category.split(" ")[0].toLowerCase()
-          }
-        >
-          {e.category}
-        </span>
-        <span className="image-arrow">
-          <ArrowUpRight size={18} />
-        </span>
-        {registered && (
-          <span className="registered-overlay">
-            <Check size={12} /> You’re registered
-          </span>
-        )}
-      </Link>
+      {banner && banner !== failedBanner && !stockBanner.test(banner) && (
+        <div className="event-card-media">
+          <img
+            className="event-image"
+            src={banner}
+            alt=""
+            loading="lazy"
+            onError={() => setFailedBanner(banner)}
+          />
+        </div>
+      )}
       <div className="event-card-content">
-        <span className="event-org">{e.organization}</span>
-        <Link
-          className="event-title"
-          to={"/events/" + e.id}
-          state={navigationState}
-        >
-          {e.title}
-        </Link>
+        <h2 className="event-title">{e.title}</h2>
         <div className="event-card-facts">
           <div className="event-meta">
             <CalendarDays size={16} aria-hidden="true" />
-            <span>
+            <time dateTime={e.start_time}>
               {dateLabel(e.start_time, {
                 month: "short",
                 day: "numeric",
@@ -78,32 +64,37 @@ export default function EventCard({
               })}
               <span className="meta-dot">·</span>
               {timeLabel(e.start_time)}
-            </span>
+            </time>
           </div>
           <div className="event-meta">
             <MapPin size={16} aria-hidden="true" />
             <span>{e.venue}</span>
           </div>
         </div>
+        <div className="event-card-context">
+          <span
+            className={
+              "category-badge category-" +
+              e.category.split(" ")[0].toLowerCase()
+            }
+          >
+            {e.category}
+          </span>
+          <span className="event-org">{e.organization}</span>
+        </div>
         <div className="event-card-bottom">
-          <span className={"slots " + (full ? "full" : "")}>
-            <Users size={16} aria-hidden="true" />
-            {e.filled || 0}
-            <span>/ {e.capacity} slots filled</span>
+          <span className="slots">
+            <Users size={16} aria-hidden="true" /> {status}
           </span>
           <Link
+            id={linkId}
             to={"/events/" + e.id}
             state={navigationState}
+            onClick={() => onOpen(linkId)}
             className="button event-cta"
           >
-            {registered
-              ? "View ticket"
-              : isClosed(e)
-                ? "View event"
-                : full
-                  ? "Join waitlist"
-                  : "View event"}
-            <ArrowUpRight size={14} />
+            View event<span className="sr-only">: {e.title}</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>

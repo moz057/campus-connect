@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,6 +17,7 @@ import {
   ChevronRight,
   CalendarDays,
   Sparkles,
+  Ticket,
   Users,
   Clock3,
   GraduationCap,
@@ -22,13 +28,30 @@ import { categories } from "../lib/types";
 import { dateLabel, timeLabel, isClosed } from "../lib/utils";
 import EventCard from "../components/EventCard";
 import { Empty, Loading, DateTile } from "../components/Common";
+type ListPosition = {
+  scrollY: number;
+  linkId: string;
+  view: "grid" | "list";
+  limit: number;
+};
+
+const listPositions = new Map<string, ListPosition>();
+
 export default function Discover() {
-  const { profile, demo } = useAuth();
+  const { demo } = useAuth();
   const { events, announcements, loading, error, refresh } = useData();
   const [params, setParams] = useSearchParams();
+  const { key, search } = useLocation();
+  const navigationType = useNavigationType();
+  const pendingReturn = useRef(
+    navigationType === "POP" ? listPositions.get(key) : undefined,
+  );
+  const previousSearch = useRef(search);
   const [filters, setFilters] = useState(false);
-  const [view, setView] = useState("grid");
-  const [limit, setLimit] = useState(6);
+  const [view, setView] = useState<"grid" | "list">(
+    pendingReturn.current?.view ?? "grid",
+  );
+  const [limit, setLimit] = useState(pendingReturn.current?.limit ?? 6);
   const searchInput = useRef<HTMLInputElement>(null);
   const q = params.get("q") || "",
     category = params.get("category") || "",
@@ -45,11 +68,25 @@ export default function Discover() {
   }
   function clearFilters() {
     setParams({});
+    setLimit(6);
     searchInput.current?.focus();
   }
-  useEffect(() => {
-    setLimit(6);
-  }, [q, category, organization, date, availability]);
+  useLayoutEffect(() => {
+    if (search !== previousSearch.current) {
+      previousSearch.current = search;
+      pendingReturn.current = undefined;
+      setLimit(6);
+    }
+    if (loading || !pendingReturn.current) return;
+
+    const position = pendingReturn.current;
+    const frame = requestAnimationFrame(() => {
+      pendingReturn.current = undefined;
+      document.getElementById(position.linkId)?.focus({ preventScroll: true });
+      window.scrollTo({ top: position.scrollY, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loading, search]);
   const upcoming = events
     .filter(
       (e) => !e.cancelled_at && new Date(e.end_time).getTime() >= Date.now(),
@@ -93,40 +130,38 @@ export default function Discover() {
   const hasFilters = Boolean(
     q || category || organization || date || availability,
   );
-  const discoveryState = { eventListSearch: params.toString() };
+  const discoveryState = {
+    eventListSearch: params.toString(),
+    fromEventList: true,
+  };
+  function rememberPosition(linkId: string) {
+    if (listPositions.size >= 30 && !listPositions.has(key)) {
+      const oldest = listPositions.keys().next().value;
+      if (oldest !== undefined) listPositions.delete(oldest);
+    }
+    listPositions.set(key, { scrollY: window.scrollY, linkId, view, limit });
+  }
   const firstDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const today = new Date();
   return (
     <>
-      <div className="welcome-row">
+      <div className="welcome-row discover-welcome">
         <div>
-          <h1>
-            {profile
-              ? "Hey, " +
-                profile.full_name.split(" ")[0] +
-                ". Find your next thing."
-              : "Find your people. Find your next thing."}
-            <span className="greeting-star">✦</span>
-          </h1>
+          <h1>Upcoming events</h1>
           {demo && (
             <p className="demo-discovery-note">
               Demo mode · Sample events and registrations
             </p>
           )}
         </div>
-        <div className="today-label">
-          <CalendarDays size={16} />
-          {dateLabel(new Date().toISOString(), {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-          })}
-        </div>
+        <Link to="/calendar" className="text-link discover-calendar-link">
+          <CalendarDays size={18} aria-hidden="true" /> Calendar
+        </Link>
       </div>
       <div className="discover-layout">
         <div className="discover-main">
-          <section className="campus-hero">
+          <section className="campus-hero discover-promo">
             <div className="hero-image" />
             <div className="hero-text">
               <h2>
@@ -139,7 +174,7 @@ export default function Discover() {
               </a>
             </div>
           </section>
-          <div className="discovery-stats">
+          <div className="discovery-stats discover-promo">
             <div>
               <span className="stat-icon pale-green">
                 <CalendarDays size={19} />
@@ -160,7 +195,7 @@ export default function Discover() {
             </div>
             <div>
               <span className="stat-icon pale-lilac">
-                <TicketSmall />
+                <Ticket size={19} aria-hidden="true" />
               </span>
               <strong>
                 {events
@@ -171,22 +206,13 @@ export default function Discover() {
             </div>
           </div>
           <section id="upcoming-events" className="events-section">
-            <div className="section-heading">
-              <div>
-                <h2>Find your next experience</h2>
-                <p>There’s something for every kind of Carolinian.</p>
-              </div>
-              <Link to="/calendar" className="text-link">
-                View calendar <ArrowUpRight size={14} />
-              </Link>
-            </div>
             <div className="event-search-row">
               <div className="search-box">
                 <Search size={18} />
                 <input
                   ref={searchInput}
                   aria-label="Search events"
-                  placeholder="Search events, interests, or organizations…"
+                  placeholder="Search campus events"
                   value={q}
                   onChange={(e) => filter("q", e.target.value)}
                 />
@@ -288,7 +314,6 @@ export default function Discover() {
                     className={selected ? "selected" : ""}
                     onClick={() => filter("category", value)}
                   >
-                    {!value && <span aria-hidden="true">✧</span>}
                     {value || "All events"}
                   </button>
                 );
@@ -322,6 +347,7 @@ export default function Discover() {
                       event={e}
                       list={view === "list"}
                       navigationState={discoveryState}
+                      onOpen={rememberPosition}
                     />
                   ))}
                 </div>
@@ -332,18 +358,12 @@ export default function Discover() {
                   >
                     Show more events <ArrowRight size={16} />
                   </button>
-                ) : (
-                  <div className="end-note">
-                    <span />
-                    You’re all caught up. Your next memory is waiting.
-                    <span />
-                  </div>
-                )}
+                ) : null}
               </>
             ) : (
               <Empty
                 title="No events found"
-                body="Try another keyword or clear a filter to find your next campus experience."
+                body="Try another search or clear the filters."
                 action={
                   <button className="button primary" onClick={clearFilters}>
                     Clear filters
@@ -455,6 +475,8 @@ export default function Discover() {
               <Link
                 to={"/events/" + e.id}
                 state={discoveryState}
+                id={"up-next-" + e.id}
+                onClick={(event) => rememberPosition(event.currentTarget.id)}
                 className="up-next-event"
                 key={e.id}
               >
@@ -500,7 +522,4 @@ export default function Discover() {
       </div>
     </>
   );
-}
-function TicketSmall() {
-  return <span className="ticket-stat">✧</span>;
 }

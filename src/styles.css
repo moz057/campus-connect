@@ -809,9 +809,11 @@ a:focus-visible {
   font-size: 10px;
   padding: 10px 0;
   color: #52604a;
+  min-width: 0;
 }
 .search-box input::placeholder {
-  color: #969d91;
+  color: #526053;
+  opacity: 1;
 }
 .button {
   display: inline-flex;
@@ -997,7 +999,7 @@ a:focus-visible {
   transform: translateY(-3px);
   box-shadow: 0 7px 23px #2343220b;
 }
-.event-image-link {
+.event-card-media {
   display: block;
   height: 152px;
   position: relative;
@@ -1026,32 +1028,32 @@ a:focus-visible {
   font-size: 7px;
   font-weight: 600;
   border: 1px solid #ffffff65;
-  background: #e9e9dcf0;
-  color: #576447;
+  background: #f0f0e5;
+  color: #425136;
   padding: 4px 7px;
   backdrop-filter: blur(8px);
   border-radius: 4px;
   z-index: 2;
 }
 .category-technology {
-  background: #e1e8f3ed;
-  color: #52627c;
+  background: #e1e8f3;
+  color: #3f506d;
 }
 .category-arts {
-  background: #f3e2f0ed;
-  color: #8b5e80;
+  background: #f3e2f0;
+  color: #6d4164;
 }
 .category-sports {
-  background: #fbecd5ed;
-  color: #9f793d;
+  background: #fbecd5;
+  color: #674917;
 }
 .category-community {
-  background: #e6efdaed;
-  color: #6b8050;
+  background: #e6efda;
+  color: #49613b;
 }
 .category-leadership {
-  background: #eee5c8ed;
-  color: #8d7b47;
+  background: #eee5c8;
+  color: #5f4d21;
 }
 .image-arrow {
   position: absolute;
@@ -1110,9 +1112,6 @@ a:focus-visible {
   display: block;
   overflow-wrap: anywhere;
   margin-bottom: 14px;
-}
-.event-title:hover {
-  color: #1b5e20;
 }
 .event-meta {
   display: flex;
@@ -1194,7 +1193,7 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
 }
-.event-card-list .event-image-link {
+.event-card-list .event-card-media {
   width: 230px;
   height: 190px;
   flex-shrink: 0;
@@ -3100,7 +3099,7 @@ tr:hover td {
     font-size: 15px;
     min-height: 48px;
   }
-  .event-image-link {
+  .event-card-media {
     height: 185px;
   }
   .event-meta {
@@ -3163,7 +3162,7 @@ tr:hover td {
     grid-template-columns: minmax(0, 1fr) 218px;
     gap: 22px;
   }
-  .event-image-link {
+  .event-card-media {
     height: 160px;
   }
   .event-title {
@@ -3312,7 +3311,7 @@ tr:hover td {
   .auth-form-side {
     padding: 30px;
   }
-  .event-card-list .event-image-link {
+  .event-card-list .event-card-media {
     width: 200px;
   }
   .event-card-list .event-title {
@@ -3362,7 +3361,7 @@ tr:hover td {
   .slots span {
     font-size: 7px;
   }
-  .event-image-link {
+  .event-card-media {
     height: 140px;
   }
   .discovery-stats > div {
@@ -3620,7 +3619,7 @@ tr:hover td {
   .hero-kicker {
     font-size: 6px;
   }
-  .event-image-link {
+  .event-card-media {
     height: 145px;
   }
   .event-title {
@@ -3820,7 +3819,7 @@ tr:hover td {
   .filter-panel {
     grid-template-columns: 1fr 1fr;
   }
-  .event-card-list .event-image-link {
+  .event-card-list .event-card-media {
     width: 160px;
   }
   .event-card-list .event-org {
@@ -4056,7 +4055,7 @@ tr:hover td {
     font-size: 8px;
     padding: 7px 10px;
   }
-  .event-image-link {
+  .event-card-media {
     height: 123px;
   }
   .event-card {
@@ -4756,7 +4755,7 @@ tr:hover td {
     height: 260px;
   }
   .event-card-list { flex-direction: column; }
-  .event-card-list .event-image-link { width: 100%; height: 180px; min-height: 0; }
+  .event-card-list .event-card-media { width: 100%; height: 180px; min-height: 0; }
   .event-card-list .event-title {
     font-size: 12px;
   }
@@ -4820,7 +4819,7 @@ tr:hover td {
   }
 }
 @media (max-width: 480px) {
-  .event-image-link {
+  .event-card-media {
     height: 190px;
   }
   .event-card {
@@ -5414,4 +5413,79 @@ tr:hover td {
   .full-calendar .fc-header-toolbar { flex-wrap: wrap; gap: 12px; }
   .calendar-agenda { gap: 18px; }
   .agenda-event-facts { flex-direction: column; }
+}
+
+/* Discover prioritizes event information on phones and tablets. */
+.discover-welcome {
+  align-items: flex-start;
+  gap: 12px;
+}
+.discover-calendar-link {
+  min-height: 44px;
+  flex-shrink: 0;
+  font-weight: 650;
+}
+.discover-welcome h1 { letter-spacing: -0.03em; }
+
+.global-search input::placeholder { color: #526053; opacity: 1; }
+.search-box:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.event-card .event-title { margin: 0 0 10px; }
+.event-card-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 14px;
+  min-width: 0;
+}
+.event-card-context .category-badge {
+  position: static;
+  padding: 4px 8px;
+}
+.event-card-context .event-org { margin: 0; }
+.event-card .event-card-facts { gap: 5px; margin-bottom: 10px; }
+.event-card .event-meta time { min-width: 0; overflow-wrap: anywhere; }
+.event-card .event-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 8px;
+}
+.event-card .slots { flex: 1 1 auto; }
+.event-card .event-cta { white-space: nowrap; }
+
+.mini-calendar-grid > button,
+.mini-calendar-grid > span.mini-day-name,
+.calendar-key,
+.calendar-full-link,
+.up-next-event p,
+.up-next-event > div > span,
+.discovery-rail .date-tile span,
+.coming-up > .text-link {
+  color: #526053;
+  font-size: 0.875rem;
+}
+.mini-calendar-grid > button { min-height: 30px; }
+.mini-calendar-grid > button.chosen { color: #344c31; }
+.calendar-key { flex-wrap: wrap; }
+.discovery-rail .date-tile { width: 48px; height: auto; min-height: 52px; }
+.discovery-rail .date-tile strong { color: #526053; }
+
+@media (max-width: 800px) {
+  .discover-promo { display: none; }
+  .discover-welcome { margin-bottom: 12px; }
+  .discover-welcome h1 { font-size: clamp(1.375rem, 6vw, 2rem); }
+  .discover-welcome .demo-discovery-note { max-width: 32ch; }
+  .events-section .event-search-row { flex-wrap: nowrap; margin-bottom: 12px; }
+  .events-section .event-search-row .search-box { flex: 1 1 auto; }
+  .events-section .search-box,
+  .events-section .filter-button { min-height: 44px; }
+  .events-section .view-toggle { display: none; }
+  .events-section .event-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .events-section .category-tabs { margin-bottom: 12px; }
+  .events-section .event-card { border-radius: 12px; }
+  .events-section .event-card-media { height: clamp(112px, 25vw, 160px); }
 }
