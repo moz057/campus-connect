@@ -40,8 +40,14 @@ export default function EventCard({
   const linkId = "event-link-" + e.id;
   return (
     <article className={"event-card " + (list ? "event-card-list" : "")}>
-      {banner && banner !== failedBanner && !stockBanner.test(banner) && (
-        <div className="event-card-media">
+      {banner && banner !== failedBanner && (
+        <div
+          className={
+            stockBanner.test(banner)
+              ? "event-card-media event-card-media-stock"
+              : "event-card-media"
+          }
+        >
           <img
             className="event-image"
             src={banner}
@@ -52,23 +58,25 @@ export default function EventCard({
         </div>
       )}
       <div className="event-card-content">
-        <h2 className="event-title">{e.title}</h2>
-        <div className="event-card-facts">
-          <div className="event-meta">
-            <CalendarDays size={16} aria-hidden="true" />
-            <time dateTime={e.start_time}>
-              {dateLabel(e.start_time, {
-                month: "short",
-                day: "numeric",
-                weekday: "short",
-              })}
-              <span className="meta-dot">·</span>
-              {timeLabel(e.start_time)}
-            </time>
-          </div>
-          <div className="event-meta">
-            <MapPin size={16} aria-hidden="true" />
-            <span>{e.venue}</span>
+        <div className="event-card-lead">
+          <h2 className="event-title">{e.title}</h2>
+          <div className="event-card-facts">
+            <div className="event-meta">
+              <CalendarDays size={16} aria-hidden="true" />
+              <time dateTime={e.start_time}>
+                {dateLabel(e.start_time, {
+                  month: "short",
+                  day: "numeric",
+                  weekday: "short",
+                })}
+                <span className="meta-dot">·</span>
+                {timeLabel(e.start_time)}
+              </time>
+            </div>
+            <div className="event-meta">
+              <MapPin size={16} aria-hidden="true" />
+              <span>{e.venue}</span>
+            </div>
           </div>
         </div>
         <div className="event-card-context">

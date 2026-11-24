@@ -5486,8 +5486,25 @@ tr:hover td {
   .events-section .view-toggle { display: none; }
   .events-section .event-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .events-section .category-tabs { margin-bottom: 12px; }
-  .events-section .event-card { border-radius: 12px; }
-  .events-section .event-card-media { height: clamp(112px, 25vw, 160px); }
+  .events-section .event-card {
+    --event-card-inset: 16px;
+    --event-thumbnail-size: clamp(64px, 20vw, 96px);
+    position: relative;
+    border-radius: 12px;
+  }
+  .events-section .event-card-content { padding: var(--event-card-inset); }
+  .events-section .event-card-media {
+    position: absolute;
+    inset-block-start: var(--event-card-inset);
+    inset-inline-end: var(--event-card-inset);
+    inline-size: var(--event-thumbnail-size);
+    block-size: var(--event-thumbnail-size);
+    border-radius: 8px;
+  }
+  .events-section .event-card:has(.event-card-media) .event-card-lead {
+    padding-inline-end: calc(var(--event-thumbnail-size) + 12px);
+    min-block-size: calc(var(--event-thumbnail-size) + 8px);
+  }
 }
 
 /* Event details place the signup decision before the artwork. */
@@ -5533,6 +5550,7 @@ tr:hover td {
 }
 
 @media (width > 800px) {
+  .event-card-media-stock { display: none; }
   .campus-hero.discover-promo {
     min-height: 0;
     margin-bottom: 20px;
