@@ -5489,3 +5489,62 @@ tr:hover td {
   .events-section .event-card { border-radius: 12px; }
   .events-section .event-card-media { height: clamp(112px, 25vw, 160px); }
 }
+
+/* Event details place the signup decision before the artwork. */
+.detail-layout {
+  margin-top: 16px;
+  row-gap: 24px;
+}
+.detail-heading { min-width: 0; }
+.detail-heading h1 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.event-host {
+  color: var(--readable-muted);
+  font-size: var(--metadata-size);
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.detail-summary {
+  display: grid;
+  gap: 6px;
+  color: var(--readable-muted);
+  font-size: var(--metadata-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.detail-main .detail-banner { height: clamp(140px, 30vw, 280px); }
+.detail-main .detail-banner + .soon-banner { margin-top: 16px; }
+.registration-panel h2 { margin-top: 0; }
+.registration-panel .free-tag {
+  margin: 4px 0 12px;
+  padding: 0 0 10px;
+  color: var(--readable-muted);
+}
+.registration-panel .capacity-line { margin: 0 0 8px; }
+.registration-panel .capacity-line svg { color: var(--readable-muted); }
+.registration-panel .registration-deadline + .button.subtle { margin-top: 12px; }
+
+@media (max-width: 800px) {
+  .detail-layout { gap: 18px; }
+  .registration-panel { padding: 16px; }
+}
+
+@media (width > 800px) {
+  .campus-hero.discover-promo {
+    min-height: 0;
+    margin-bottom: 20px;
+  }
+  .discover-promo .hero-text {
+    padding: 20px 24px;
+    gap: 12px;
+  }
+  .discover-promo .hero-text h2 {
+    max-width: none;
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    letter-spacing: -0.03em;
+  }
+  .discover-promo .hero-button { min-height: 44px; }
+}

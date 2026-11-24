@@ -91,6 +91,7 @@ export default function EventDetails() {
     ),
     full = (e.filled || 0) >= e.capacity,
     closed = isClosed(e);
+  const seatsLeft = Math.max(0, e.capacity - (e.filled ?? 0));
   const showsDemoRegistrationNote = demo && !registration && !closed;
   const formUrl = parseRegistrationFormUrl(e.registration_form_url);
   const formConfirmed =
@@ -132,23 +133,12 @@ export default function EventDetails() {
         <ArrowLeft size={16} />
         Back to events
       </Link>
-      <div className="detail-banner">
-        <img src={e.banner_url || "/images/campus.jpg"} alt="" />
-        <div />
-        <span
-          className={
-            "category-badge category-" + e.category.split(" ")[0].toLowerCase()
-          }
-        >
-          {e.category}
-        </span>
-      </div>
       <div className="detail-layout">
         <header className="detail-heading">
-          <span className="eyebrow">{e.organization}</span>
           <h1 ref={heading} tabIndex={-1}>
             {e.title}
           </h1>
+          <p className="event-host">Hosted by {e.organization}</p>
           <div className="detail-summary">
             <span>
               <CalendarDays size={16} aria-hidden="true" />
@@ -168,24 +158,19 @@ export default function EventDetails() {
         <aside>
           <div className="registration-panel panel">
             <h2>Registration</h2>
-            <div className="free-tag">
-              Free admission <span>For USC students</span>
-            </div>
-            <div className="registration-progress">
-              <div
-                style={{
-                  width:
-                    Math.min(100, ((e.filled || 0) / e.capacity) * 100) + "%",
-                }}
-              />
-            </div>
-            <div className="capacity-line">
-              <Users size={16} />
-              <strong>
-                {e.filled || 0} / {e.capacity}
-              </strong>{" "}
-              slots filled
-            </div>
+            <p className="free-tag">Free admission for USC students</p>
+            {!registration && !closed && (
+              <p className="capacity-line">
+                <Users size={16} aria-hidden="true" />
+                <strong>
+                  {full
+                    ? "Event full · Waitlist available"
+                    : seatsLeft === 1
+                      ? "1 seat left"
+                      : `${seatsLeft} seats left`}
+                </strong>
+              </p>
+            )}
             {formUrl && !e.cancelled_at && (
               <div className="event-registration-form">
                 <a
@@ -323,9 +308,6 @@ export default function EventDetails() {
               Registration closes {dateLabel(e.registration_deadline)} at{" "}
               {timeLabel(e.registration_deadline)}
             </p>
-            <div className="registration-note">
-              One account. One spot. A whole lot to experience.
-            </div>
             <button
               className="button subtle full-width"
               onClick={async () => {
@@ -382,6 +364,18 @@ export default function EventDetails() {
           </div>
         </aside>
         <div className="detail-main">
+          <div className="detail-banner">
+            <img src={e.banner_url || "/images/campus.jpg"} alt="" />
+            <div />
+            <span
+              className={
+                "category-badge category-" +
+                e.category.split(" ")[0].toLowerCase()
+              }
+            >
+              {e.category}
+            </span>
+          </div>
           {soon && (
             <div className="soon-banner">
               <Bell size={18} />

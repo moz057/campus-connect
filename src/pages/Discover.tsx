@@ -17,17 +17,14 @@ import {
   ChevronRight,
   CalendarDays,
   Sparkles,
-  Ticket,
-  Users,
-  Clock3,
   GraduationCap,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
 import { categories } from "../lib/types";
-import { dateLabel, timeLabel, isClosed } from "../lib/utils";
+import { dateLabel, isClosed } from "../lib/utils";
 import EventCard from "../components/EventCard";
-import { Empty, Loading, DateTile } from "../components/Common";
+import { Empty, Loading } from "../components/Common";
 type ListPosition = {
   scrollY: number;
   linkId: string;
@@ -164,47 +161,12 @@ export default function Discover() {
           <section className="campus-hero discover-promo">
             <div className="hero-image" />
             <div className="hero-text">
-              <h2>
-                Your campus.
-                <br />
-                Your community.
-              </h2>
+              <h2>Your campus. Your community.</h2>
               <a href="#upcoming-events" className="hero-button">
                 Discover what’s on <ArrowUpRight size={17} aria-hidden="true" />
               </a>
             </div>
           </section>
-          <div className="discovery-stats discover-promo">
-            <div>
-              <span className="stat-icon pale-green">
-                <CalendarDays size={19} />
-              </span>
-              <strong>
-                {upcoming.length}
-                <small>Upcoming events</small>
-              </strong>
-            </div>
-            <div>
-              <span className="stat-icon pale-gold">
-                <Users size={19} />
-              </span>
-              <strong>
-                {new Set(events.map((e) => e.organization)).size}
-                <small>Active organizations</small>
-              </strong>
-            </div>
-            <div>
-              <span className="stat-icon pale-lilac">
-                <Ticket size={19} aria-hidden="true" />
-              </span>
-              <strong>
-                {events
-                  .reduce((n, e) => n + (e.filled || 0), 0)
-                  .toLocaleString()}
-                <small>Campus registrations</small>
-              </strong>
-            </div>
-          </div>
           <section id="upcoming-events" className="events-section">
             <div className="event-search-row">
               <div className="search-box">
@@ -464,35 +426,6 @@ export default function Discover() {
             </div>
             <Link to="/calendar" className="calendar-full-link">
               Open full calendar <ArrowRight size={14} />
-            </Link>
-          </section>
-          <section className="coming-up">
-            <div className="rail-heading">
-              <h3>Coming up next</h3>
-              <span className="live-dot" />
-            </div>
-            {upcoming.slice(0, 3).map((e) => (
-              <Link
-                to={"/events/" + e.id}
-                state={discoveryState}
-                id={"up-next-" + e.id}
-                onClick={(event) => rememberPosition(event.currentTarget.id)}
-                className="up-next-event"
-                key={e.id}
-              >
-                <DateTile value={e.start_time} />
-                <div>
-                  <h4>{e.title.split(":")[0]}</h4>
-                  <p>
-                    <Clock3 size={11} />
-                    {timeLabel(e.start_time)}
-                  </p>
-                  <span>{e.venue.split(",")[0]}</span>
-                </div>
-              </Link>
-            ))}
-            <Link to="/registrations" className="text-link">
-              See my registrations <ArrowRight size={14} />
             </Link>
           </section>
           <section className="campus-note">
