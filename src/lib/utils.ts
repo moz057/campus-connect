@@ -40,24 +40,28 @@ export function validateEvent(e: Partial<CampusEvent>): string | null {
     return "Describe the event in at least 10 characters.";
   if (!e.venue?.trim() || !e.organization?.trim())
     return "Venue and organizing group are required.";
-  const formUrl = e.registration_form_url?.trim();
-  if (e.registration_form_required && !formUrl)
-    return "Add a form link before requiring it for registration.";
-  if (formUrl && !parseRegistrationFormUrl(formUrl))
-    return "Enter a valid HTTP or HTTPS form link.";
   if (
     !e.start_time ||
     !e.end_time ||
-    !e.registration_deadline ||
     !Number.isFinite(Date.parse(e.start_time)) ||
-    !Number.isFinite(Date.parse(e.end_time)) ||
-    !Number.isFinite(Date.parse(e.registration_deadline))
+    !Number.isFinite(Date.parse(e.end_time))
   )
     return "Enter valid event dates and times.";
   if (!e.id && new Date(e.start_time).getTime() <= Date.now())
     return "The event must start in the future.";
   if (new Date(e.end_time) <= new Date(e.start_time))
     return "End time must be after start time.";
+  if (e.registration_required === false) return null;
+  const formUrl = e.registration_form_url?.trim();
+  if (e.registration_form_required && !formUrl)
+    return "Add a form link before requiring it for registration.";
+  if (formUrl && !parseRegistrationFormUrl(formUrl))
+    return "Enter a valid HTTP or HTTPS form link.";
+  if (
+    !e.registration_deadline ||
+    !Number.isFinite(Date.parse(e.registration_deadline))
+  )
+    return "Enter a valid registration deadline.";
   if (new Date(e.registration_deadline) > new Date(e.start_time))
     return "Registration must close before the event starts.";
   if (

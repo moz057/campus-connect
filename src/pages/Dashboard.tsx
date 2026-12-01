@@ -115,19 +115,27 @@ export default function Dashboard() {
                   </p>
                 </div>
                 <div className="dashboard-event-capacity">
-                  <strong>
-                    {e.filled || 0}
-                    <span> / {e.capacity}</span>
-                  </strong>
-                  <div className="card-progress">
-                    <div
-                      style={{
-                        width:
-                          Math.min(100, ((e.filled || 0) / e.capacity) * 100) +
-                          "%",
-                      }}
-                    />
-                  </div>
+                  {e.registration_required === false ? (
+                    <strong>Walk-in</strong>
+                  ) : (
+                    <>
+                      <strong>
+                        {e.filled || 0}
+                        <span> / {e.capacity}</span>
+                      </strong>
+                      <div className="card-progress">
+                        <div
+                          style={{
+                            width:
+                              Math.min(
+                                100,
+                                ((e.filled || 0) / e.capacity) * 100,
+                              ) + "%",
+                          }}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
                 <Link
                   className="icon-button"

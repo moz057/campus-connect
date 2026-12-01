@@ -18,13 +18,16 @@ import { dateLabel, timeLabel, downloadCSV } from "../lib/utils";
 import { PageTitle, Empty, ErrorMessage } from "../components/Common";
 export default function Attendance() {
   const {
-    events,
+    events: workspaceEvents,
     registrations,
     people,
     attendance,
     checkIn,
     cancelManagedRegistration,
   } = useWorkspaceData();
+  const events = workspaceEvents.filter(
+    (event) => event.registration_required !== false,
+  );
   const { demo } = useAuth();
   const notify = useToast();
   const [params, setParams] = useSearchParams();

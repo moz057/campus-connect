@@ -318,6 +318,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
     const e = events.find((e) => e.id === id);
     if (!e) throw Error("Event not found.");
+    if (e.registration_required === false)
+      throw Error("This event is walk-in only.");
     if (isClosed(e)) throw Error("Registration has closed.");
     if (
       e.registration_form_required &&
@@ -479,21 +481,37 @@ export function DataProvider({ children }: { children: ReactNode }) {
       organizations.find((o) => o.id === organizationId)?.archived_at
     )
       throw Error("This organization is archived.");
-    const formUrl =
-      event.registration_form_url === undefined
+    const registrationRequired =
+      event.registration_required ?? existing?.registration_required ?? true;
+    if (
+      !registrationRequired &&
+      existing?.registration_required !== false &&
+      ((existing?.filled ?? 0) > 0 || (existing?.waitlisted ?? 0) > 0)
+    ) {
+      throw Error("This event already has registrations or a waitlist.");
+    }
+    const formUrl = !registrationRequired
+      ? null
+      : event.registration_form_url === undefined
         ? (existing?.registration_form_url ?? null)
         : event.registration_form_url?.trim() || null;
     const formRequired =
-      event.registration_form_required ??
-      existing?.registration_form_required ??
-      false;
+      registrationRequired &&
+      (event.registration_form_required ??
+        existing?.registration_form_required ??
+        false);
     const invalid = validateEvent({
       ...event,
+      registration_required: registrationRequired,
       registration_form_url: formUrl,
       registration_form_required: formRequired,
     });
     if (invalid) throw Error(invalid);
-    if (existing && (event.capacity || 0) < (existing.filled || 0))
+    if (
+      registrationRequired &&
+      existing &&
+      (event.capacity || 0) < (existing.filled || 0)
+    )
       throw Error("Capacity cannot be below confirmed registrations.");
     const {
       title,
@@ -517,8 +535,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
       start_time,
       end_time,
       banner_url,
-      capacity,
-      registration_deadline,
+      capacity: registrationRequired ? capacity : 1,
+      registration_deadline: registrationRequired
+        ? registration_deadline
+        : start_time,
+      registration_required: registrationRequired,
       registration_form_url: formUrl,
       registration_form_required: formRequired,
     };
@@ -642,6 +663,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   async function checkIn(eventId: string, token: string, manual = false) {
     const event = events.find((e) => e.id === eventId);
     if (!event || event.cancelled_at) throw Error("This event is unavailable.");
+    if (event.registration_required === false)
+      throw Error("Walk-in events do not use QR check-in.");
     const p = requireOrganizer(event.organization_id);
     if (supabase) {
       const { error } = await (manual

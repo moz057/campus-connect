@@ -37,7 +37,11 @@ function EventEditor() {
         : "",
     venue: existing?.venue || "",
     banner_url: existing?.banner_url || "",
-    capacity: existing?.capacity || 100,
+    capacity:
+      existing?.registration_required === false
+        ? 100
+        : existing?.capacity || 100,
+    registration_required: existing?.registration_required ?? true,
     registration_form_url: existing?.registration_form_url ?? "",
     registration_form_required: existing?.registration_form_required ?? false,
     start_time: localInput(existing?.start_time || tomorrow.toISOString()),
@@ -50,6 +54,8 @@ function EventEditor() {
         new Date(tomorrow.getTime() - 3600000).toISOString(),
     ),
   });
+  const hasRegistrants =
+    (existing?.filled ?? 0) > 0 || (existing?.waitlisted ?? 0) > 0;
   const [busy, setBusy] = useState(false),
     [uploading, setUploading] = useState(false),
     [error, setError] = useState("");
@@ -77,10 +83,16 @@ function EventEditor() {
           ? existing.organization
           : "University of San Carlos"),
       venue: form.venue.trim(),
-      registration_form_url: form.registration_form_url.trim() || null,
+      registration_form_url: form.registration_required
+        ? form.registration_form_url.trim() || null
+        : null,
       start_time: new Date(form.start_time).toISOString(),
       end_time: new Date(form.end_time).toISOString(),
-      registration_deadline: new Date(form.registration_deadline).toISOString(),
+      registration_deadline: new Date(
+        form.registration_required
+          ? form.registration_deadline
+          : form.start_time,
+      ).toISOString(),
     };
     const invalid = validateEvent(event);
     if (invalid) {
@@ -239,80 +251,111 @@ function EventEditor() {
               <div className="form-step">
                 <span>03</span>
                 <div>
-                  <h2>Room for your community</h2>
-                  <p>Set your registration details.</p>
+                  <h2>Attendance</h2>
                 </div>
               </div>
-              <div className="form-grid">
-                <Field
-                  label="Registration limit"
-                  hint="Confirmed registrations can’t exceed this limit."
-                >
-                  <input
-                    type="number"
-                    min={1}
-                    max={100000}
-                    step={1}
-                    required
-                    value={form.capacity}
-                    onChange={(e) => set("capacity", Number(e.target.value))}
-                  />
-                </Field>
-                <Field
-                  label="Registration deadline"
-                  hint="Must be at or before the event starts."
-                >
-                  <input
-                    type="datetime-local"
-                    required
-                    value={form.registration_deadline}
-                    onChange={(e) =>
-                      set("registration_deadline", e.target.value)
-                    }
-                  />
-                </Field>
-              </div>
               <Field
-                label="Registration form link (optional)"
-                hint="Paste the link students use to fill out your Google Form or other external form."
+                label="Attendance type"
+                hint={
+                  hasRegistrants
+                    ? "Events with registrations or a waitlist must keep registration enabled."
+                    : "Choose walk-in for a stall, booth, or event that students can visit freely."
+                }
               >
-                <input
-                  type="url"
-                  maxLength={2048}
-                  value={form.registration_form_url}
-                  onChange={(e) => {
-                    const link = e.target.value;
+                <select
+                  value={
+                    form.registration_required ? "registration" : "walk-in"
+                  }
+                  onChange={(event) =>
                     setForm((current) => ({
                       ...current,
-                      registration_form_url: link,
-                      registration_form_required:
-                        Boolean(link.trim()) &&
-                        current.registration_form_required,
-                    }));
-                  }}
-                  placeholder="https://forms.gle/..."
-                />
+                      registration_required:
+                        event.target.value === "registration",
+                    }))
+                  }
+                >
+                  <option value="registration">Registration required</option>
+                  <option value="walk-in" disabled={hasRegistrants}>
+                    Walk-in (no registration)
+                  </option>
+                </select>
               </Field>
-              <label className="form-confirmation">
-                <input
-                  type="checkbox"
-                  checked={form.registration_form_required}
-                  disabled={!form.registration_form_url.trim()}
-                  onChange={(e) => {
-                    const required = e.target.checked;
-                    setForm((current) => ({
-                      ...current,
-                      registration_form_required: required,
-                    }));
-                  }}
-                />
-                Require students to confirm they submitted the form
-              </label>
-              <div className="info-note">
-                Before the registration deadline, seats freed by cancellations
-                or a higher registration limit go to waitlisted students in the
-                order they joined.
-              </div>
+              {form.registration_required && (
+                <>
+                  <div className="form-grid">
+                    <Field
+                      label="Registration limit"
+                      hint="Confirmed registrations can’t exceed this limit."
+                    >
+                      <input
+                        type="number"
+                        min={1}
+                        max={100000}
+                        step={1}
+                        required
+                        value={form.capacity}
+                        onChange={(e) =>
+                          set("capacity", Number(e.target.value))
+                        }
+                      />
+                    </Field>
+                    <Field
+                      label="Registration deadline"
+                      hint="Must be at or before the event starts."
+                    >
+                      <input
+                        type="datetime-local"
+                        required
+                        value={form.registration_deadline}
+                        onChange={(e) =>
+                          set("registration_deadline", e.target.value)
+                        }
+                      />
+                    </Field>
+                  </div>
+                  <Field
+                    label="Registration form link (optional)"
+                    hint="Paste the link students use to fill out your Google Form or other external form."
+                  >
+                    <input
+                      type="url"
+                      maxLength={2048}
+                      value={form.registration_form_url}
+                      onChange={(e) => {
+                        const link = e.target.value;
+                        setForm((current) => ({
+                          ...current,
+                          registration_form_url: link,
+                          registration_form_required:
+                            Boolean(link.trim()) &&
+                            current.registration_form_required,
+                        }));
+                      }}
+                      placeholder="https://forms.gle/..."
+                    />
+                  </Field>
+                  <label className="form-confirmation">
+                    <input
+                      type="checkbox"
+                      checked={form.registration_form_required}
+                      disabled={!form.registration_form_url.trim()}
+                      onChange={(e) => {
+                        const required = e.target.checked;
+                        setForm((current) => ({
+                          ...current,
+                          registration_form_required: required,
+                        }));
+                      }}
+                    />
+                    Require students to confirm they submitted the form
+                  </label>
+                  <div className="info-note">
+                    Before the registration deadline, seats freed by
+                    cancellations or a higher registration limit go to
+                    waitlisted students in the order they joined.
+                  </div>
+                </>
+              )}
             </section>
           </div>
           <aside>

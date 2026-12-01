@@ -114,13 +114,15 @@ export default function Discover() {
                 day: "2-digit",
               })) &&
           (!availability ||
-            (availability === "open" &&
-              !isClosed(e) &&
-              (e.filled || 0) < e.capacity) ||
-            (availability === "full" && (e.filled || 0) >= e.capacity) ||
-            (availability === "waitlist" &&
-              !isClosed(e) &&
-              (e.filled || 0) >= e.capacity)),
+            (e.registration_required === false
+              ? availability === "walk-in"
+              : (availability === "open" &&
+                  !isClosed(e) &&
+                  (e.filled || 0) < e.capacity) ||
+                (availability === "full" && (e.filled || 0) >= e.capacity) ||
+                (availability === "waitlist" &&
+                  !isClosed(e) &&
+                  (e.filled || 0) >= e.capacity))),
       ),
     [upcoming, q, category, organization, date, availability],
   );
@@ -251,6 +253,7 @@ export default function Discover() {
                     onChange={(e) => filter("availability", e.target.value)}
                   >
                     <option value="">Any availability</option>
+                    <option value="walk-in">Walk-in events</option>
                     <option value="open">Slots available</option>
                     <option value="full">Full events</option>
                     <option value="waitlist">Waitlist available</option>

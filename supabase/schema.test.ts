@@ -107,6 +107,12 @@ beforeAll(async () => {
       "utf8",
     ),
   );
+  await db.exec(
+    readFileSync(
+      new URL("./migrations/202612010001_walk_in_events.sql", import.meta.url),
+      "utf8",
+    ),
+  );
 }, 30000);
 afterAll(async () => {
   await db.close();
@@ -931,4 +937,32 @@ it("fills added capacity from the front of the waitlist while registration is op
   await actor(ids.c);
   expect((await readOwnSeat()).status).toBe("waitlisted");
   expect(await promotionNotices()).toHaveLength(0);
+});
+
+it("rejects event registration for walk-in listings and protects existing registrants", async () => {
+  await actor(ids.admin);
+  const {
+    rows: [walkIn],
+  } = await db.query<{ id: string }>(
+    "insert into public.events(title,description,category,venue,start_time,end_time,capacity,registration_deadline,created_by,registration_required) values ('Walk-in workshop','Meet the group at the booth.','Technology','Lobby',now()+interval '1 day',now()+interval '2 days',1,now()+interval '1 hour',$1,false) returning id",
+    [ids.admin],
+  );
+  await actor(ids.a);
+  await expect(register(walkIn.id)).rejects.toThrow("walk-in only");
+  await expect(register(walkIn.id, true)).rejects.toThrow("walk-in only");
+
+  await actor(ids.admin);
+  await db.query(
+    "update public.events set registration_required=true where id=$1",
+    [walkIn.id],
+  );
+  await actor(ids.a);
+  expect((await register(walkIn.id)).status).toBe("registered");
+  await actor(ids.admin);
+  await expect(
+    db.query(
+      "update public.events set registration_required=false where id=$1",
+      [walkIn.id],
+    ),
+  ).rejects.toThrow("already has registrations or a waitlist");
 });

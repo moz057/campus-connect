@@ -22,7 +22,15 @@ import { useWorkspaceData } from "../contexts/DataContext";
 import { dateLabel, downloadCSV } from "../lib/utils";
 import { PageTitle, Empty } from "../components/Common";
 export default function Reports() {
-  const { events, registrations, attendance, people } = useWorkspaceData();
+  const {
+    events: workspaceEvents,
+    registrations,
+    attendance,
+    people,
+  } = useWorkspaceData();
+  const events = workspaceEvents.filter(
+    (event) => event.registration_required !== false,
+  );
   const [selectedId, setSelected] = useState("");
   const selected = events.some((event) => event.id === selectedId)
     ? selectedId

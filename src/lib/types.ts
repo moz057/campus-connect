@@ -100,6 +100,7 @@ export interface CampusEvent {
   banner_url: string;
   capacity: number;
   registration_deadline: string;
+  registration_required?: boolean;
   registration_form_url?: string | null;
   registration_form_required?: boolean;
   created_by: string | null;

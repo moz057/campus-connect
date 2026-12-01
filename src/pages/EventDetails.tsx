@@ -91,6 +91,7 @@ export default function EventDetails() {
     ),
     full = (e.filled || 0) >= e.capacity,
     closed = isClosed(e);
+  const walkIn = e.registration_required === false;
   const seatsLeft = Math.max(0, e.capacity - (e.filled ?? 0));
   const showsDemoRegistrationNote = demo && !registration && !closed;
   const formUrl = parseRegistrationFormUrl(e.registration_form_url);
@@ -150,6 +151,19 @@ export default function EventDetails() {
                 PHT
               </time>
             </span>
+            {walkIn && (
+              <span>
+                <Clock3 size={16} aria-hidden="true" />
+                <time dateTime={e.end_time}>
+                  Ends{" "}
+                  {dateLabel(e.end_time, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}{" "}
+                  PHT
+                </time>
+              </span>
+            )}
             <span>
               <MapPin size={16} aria-hidden="true" /> {e.venue}
             </span>
@@ -157,157 +171,182 @@ export default function EventDetails() {
         </header>
         <aside>
           <div className="registration-panel panel">
-            <h2>Registration</h2>
-            <p className="free-tag">Free admission for USC students</p>
-            {!registration && !closed && (
-              <p className="capacity-line">
-                <Users size={16} aria-hidden="true" />
-                <strong>
-                  {full
-                    ? "Event full · Waitlist available"
-                    : seatsLeft === 1
-                      ? "1 seat left"
-                      : `${seatsLeft} seats left`}
-                </strong>
+            <h2>{walkIn ? "Walk-in event" : "Registration"}</h2>
+            {walkIn ? (
+              <p className="free-tag">
+                {e.cancelled_at
+                  ? "This event has been cancelled."
+                  : "No registration required. Drop by during the listed hours."}
               </p>
-            )}
-            {formUrl && !e.cancelled_at && (
-              <div className="event-registration-form">
-                <a
-                  className="button full-width"
-                  href={formUrl.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open {e.registration_form_required ? "required" : "optional"}{" "}
-                  form
-                  <ArrowUpRight size={17} />
-                </a>
-                {e.registration_form_required &&
-                  !registration &&
-                  !closed &&
-                  (profile ? (
-                    <label className="form-confirmation">
-                      <input
-                        type="checkbox"
-                        checked={formConfirmed}
-                        onChange={(event) =>
-                          setConfirmedForm(
-                            event.target.checked
-                              ? { eventId: e.id, url: e.registration_form_url! }
-                              : undefined,
-                          )
-                        }
-                      />
-                      I submitted the event form
-                    </label>
-                  ) : (
-                    <p className="muted small-copy">
-                      Sign in to confirm you submitted the form and register.
-                    </p>
-                  ))}
-              </div>
-            )}
-            {e.cancelled_at ? (
-              <p className="error-message">This event has been cancelled.</p>
-            ) : registration ? (
-              <>
-                <div className="registration-success">
-                  <Check size={18} />
-                  {registration.status === "waitlisted"
-                    ? "You’re on the waitlist."
-                    : "You’re on the list!"}
-                </div>
-                {registration.status === "registered" ? (
-                  <button
-                    className="button primary full-width"
-                    onClick={() => setTicket(true)}
-                  >
-                    <TicketIcon size={17} />
-                    View my QR ticket
-                  </button>
-                ) : (
-                  <p className="muted small-copy">
-                    If a spot opens before the deadline, your ticket appears
-                    here automatically. Check your registrations for updates.
-                  </p>
-                )}
-                <button
-                  disabled={
-                    busy || new Date(e.start_time).getTime() <= Date.now()
-                  }
-                  className="button subtle full-width"
-                  onClick={() => {
-                    if (
-                      window.confirm("Cancel your registration for this event?")
-                    )
-                      void act(
-                        () => cancel(e!.id),
-                        "Your registration has been cancelled.",
-                      );
-                  }}
-                >
-                  Cancel registration
-                </button>
-              </>
             ) : (
               <>
-                {showsDemoRegistrationNote && (
-                  <p
-                    className="demo-registration-note"
-                    id="demo-registration-note"
-                  >
-                    Demo mode. Registrations are saved only in this browser.
+                <p className="free-tag">Free admission for USC students</p>
+                {!registration && !closed && (
+                  <p className="capacity-line">
+                    <Users size={16} aria-hidden="true" />
+                    <strong>
+                      {full
+                        ? "Event full · Waitlist available"
+                        : seatsLeft === 1
+                          ? "1 seat left"
+                          : `${seatsLeft} seats left`}
+                    </strong>
                   </p>
                 )}
-                <button
-                  aria-describedby={
-                    showsDemoRegistrationNote
-                      ? "demo-registration-note"
-                      : undefined
-                  }
-                  disabled={
-                    busy ||
-                    closed ||
-                    Boolean(
-                      profile && e.registration_form_required && !formConfirmed,
-                    )
-                  }
-                  className="button primary full-width"
-                  onClick={() => {
-                    if (!profile) {
-                      navigate("/login", { state: { from: "/events/" + id } });
-                      return;
-                    }
-                    void act(
-                      () =>
-                        register(
-                          e.id,
-                          full,
-                          formConfirmed ? confirmedForm.url : undefined,
-                        ),
-                      full
+                {formUrl && !e.cancelled_at && (
+                  <div className="event-registration-form">
+                    <a
+                      className="button full-width"
+                      href={formUrl.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open{" "}
+                      {e.registration_form_required ? "required" : "optional"}{" "}
+                      form
+                      <ArrowUpRight size={17} />
+                    </a>
+                    {e.registration_form_required &&
+                      !registration &&
+                      !closed &&
+                      (profile ? (
+                        <label className="form-confirmation">
+                          <input
+                            type="checkbox"
+                            checked={formConfirmed}
+                            onChange={(event) =>
+                              setConfirmedForm(
+                                event.target.checked
+                                  ? {
+                                      eventId: e.id,
+                                      url: e.registration_form_url!,
+                                    }
+                                  : undefined,
+                              )
+                            }
+                          />
+                          I submitted the event form
+                        </label>
+                      ) : (
+                        <p className="muted small-copy">
+                          Sign in to confirm you submitted the form and
+                          register.
+                        </p>
+                      ))}
+                  </div>
+                )}
+                {e.cancelled_at ? (
+                  <p className="error-message">
+                    This event has been cancelled.
+                  </p>
+                ) : registration ? (
+                  <>
+                    <div className="registration-success">
+                      <Check size={18} />
+                      {registration.status === "waitlisted"
                         ? "You’re on the waitlist."
-                        : "You’re registered! Your QR ticket is ready.",
-                    );
-                  }}
-                >
-                  {busy
-                    ? "Saving…"
-                    : closed
-                      ? "Registration closed"
-                      : full
-                        ? "Join the waitlist"
-                        : "Register for event"}
-                  {!closed && <ArrowUpRight size={17} />}
-                </button>
+                        : "You’re on the list!"}
+                    </div>
+                    {registration.status === "registered" ? (
+                      <button
+                        className="button primary full-width"
+                        onClick={() => setTicket(true)}
+                      >
+                        <TicketIcon size={17} />
+                        View my QR ticket
+                      </button>
+                    ) : (
+                      <p className="muted small-copy">
+                        If a spot opens before the deadline, your ticket appears
+                        here automatically. Check your registrations for
+                        updates.
+                      </p>
+                    )}
+                    <button
+                      disabled={
+                        busy || new Date(e.start_time).getTime() <= Date.now()
+                      }
+                      className="button subtle full-width"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "Cancel your registration for this event?",
+                          )
+                        )
+                          void act(
+                            () => cancel(e!.id),
+                            "Your registration has been cancelled.",
+                          );
+                      }}
+                    >
+                      Cancel registration
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {showsDemoRegistrationNote && (
+                      <p
+                        className="demo-registration-note"
+                        id="demo-registration-note"
+                      >
+                        Demo mode. Registrations are saved only in this browser.
+                      </p>
+                    )}
+                    <button
+                      aria-describedby={
+                        showsDemoRegistrationNote
+                          ? "demo-registration-note"
+                          : undefined
+                      }
+                      disabled={
+                        busy ||
+                        closed ||
+                        Boolean(
+                          profile &&
+                          e.registration_form_required &&
+                          !formConfirmed,
+                        )
+                      }
+                      className="button primary full-width"
+                      onClick={() => {
+                        if (!profile) {
+                          navigate("/login", {
+                            state: { from: "/events/" + id },
+                          });
+                          return;
+                        }
+                        void act(
+                          () =>
+                            register(
+                              e.id,
+                              full,
+                              formConfirmed ? confirmedForm.url : undefined,
+                            ),
+                          full
+                            ? "You’re on the waitlist."
+                            : "You’re registered! Your QR ticket is ready.",
+                        );
+                      }}
+                    >
+                      {busy
+                        ? "Saving…"
+                        : closed
+                          ? "Registration closed"
+                          : full
+                            ? "Join the waitlist"
+                            : "Register for event"}
+                      {!closed && <ArrowUpRight size={17} />}
+                    </button>
+                  </>
+                )}
+                <p className="registration-deadline">
+                  <Clock3 size={14} />
+                  Registration closes {dateLabel(
+                    e.registration_deadline,
+                  )} at {timeLabel(e.registration_deadline)}
+                </p>
               </>
             )}
-            <p className="registration-deadline">
-              <Clock3 size={14} />
-              Registration closes {dateLabel(e.registration_deadline)} at{" "}
-              {timeLabel(e.registration_deadline)}
-            </p>
             <button
               className="button subtle full-width"
               onClick={async () => {
@@ -334,13 +373,15 @@ export default function EventDetails() {
                   <Pencil size={14} />
                   Edit event
                 </Link>
-                <Link
-                  className="text-link"
-                  to={"/admin/attendance?event=" + id}
-                  onClick={() => setScope(e.organization_id ?? "")}
-                >
-                  Manage attendance <ArrowUpRight size={14} />
-                </Link>
+                {!walkIn && (
+                  <Link
+                    className="text-link"
+                    to={"/admin/attendance?event=" + id}
+                    onClick={() => setScope(e.organization_id ?? "")}
+                  >
+                    Manage attendance <ArrowUpRight size={14} />
+                  </Link>
+                )}
                 <button
                   disabled={busy}
                   className="danger-link"
@@ -376,7 +417,7 @@ export default function EventDetails() {
               {e.category}
             </span>
           </div>
-          {soon && (
+          {soon && !walkIn && (
             <div className="soon-banner">
               <Bell size={18} />
               <div>

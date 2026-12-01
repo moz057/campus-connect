@@ -28,9 +28,11 @@ export default function EventCard({
       r.user_id === profile?.id &&
       r.status !== "cancelled",
   );
+  const walkIn = e.registration_required === false;
   const seats = Math.max(0, e.capacity - (e.filled ?? 0));
   let status = seats === 1 ? "1 seat left" : seats + " seats left";
-  if (registration?.status === "registered") status = "You’re registered";
+  if (walkIn) status = "Walk-in";
+  else if (registration?.status === "registered") status = "You’re registered";
   else if (registration?.status === "waitlisted")
     status = "You’re on the waitlist";
   else if (isClosed(e)) status = "Registration closed";
@@ -71,6 +73,19 @@ export default function EventCard({
                 })}
                 <span className="meta-dot">·</span>
                 {timeLabel(e.start_time)}
+                {walkIn && (
+                  <>
+                    –
+                    {dateLabel(e.end_time, {
+                      ...(dateLabel(e.start_time) !== dateLabel(e.end_time) && {
+                        month: "short",
+                        day: "numeric",
+                      }),
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </>
+                )}
               </time>
             </div>
             <div className="event-meta">

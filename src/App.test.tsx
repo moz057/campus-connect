@@ -192,6 +192,62 @@ describe("student workflows in the browser demo", () => {
       screen.queryByRole("button", { name: "View my QR ticket" }),
     ).toBeNull();
   });
+
+  it("publishes a walk-in stall without registration fields or actions", async () => {
+    window.history.replaceState({}, "", "/login");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Organizer/ }));
+    cleanup();
+
+    window.history.replaceState({}, "", "/admin/events/new");
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText("Event title"), {
+      target: { value: "Technology Circle Info Stall" },
+    });
+    fireEvent.change(screen.getByLabelText("Description"), {
+      target: { value: "Drop by and meet the organization." },
+    });
+    fireEvent.change(screen.getByLabelText("Venue"), {
+      target: { value: "Student Center lobby" },
+    });
+    fireEvent.change(
+      screen.getByRole("combobox", { name: /Attendance type/ }),
+      {
+        target: { value: "walk-in" },
+      },
+    );
+    expect(screen.queryByLabelText(/Registration limit/)).toBeNull();
+    expect(screen.queryByLabelText(/Registration deadline/)).toBeNull();
+    expect(screen.queryByLabelText(/Registration form link/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Publish event" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Walk-in event" }),
+    ).toBeTruthy();
+    expect(screen.getByText(/No registration required/)).toBeTruthy();
+    expect(screen.getAllByText("Student Center lobby").length).toBeGreaterThan(
+      0,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Register for event" }),
+    ).toBeNull();
+    expect(
+      screen
+        .queryByRole("link", { name: /Manage attendance/ })
+        ?.getAttribute("href"),
+    ).toBe("/admin/attendance");
+    cleanup();
+
+    window.history.replaceState({}, "", "/events?availability=walk-in");
+    render(<App />);
+    expect(await screen.findByText("1 matching event")).toBeTruthy();
+    expect(
+      screen.getByRole("link", {
+        name: "View event: Technology Circle Info Stall",
+      }),
+    ).toBeTruthy();
+  });
+
   it("gives a waitlisted demo student a QR ticket when the registration limit increases", async () => {
     window.history.replaceState({}, "", "/events/event-4");
     render(<App />);
