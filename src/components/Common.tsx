@@ -4,13 +4,13 @@ export function Loading() {
   return (
     <div className="loading-state" role="status">
       <LoaderCircle className="spin" size={28} />
-      <p>Getting everything ready…</p>
+      <p>Loading…</p>
     </div>
   );
 }
 export function Empty({
   title = "Nothing here yet",
-  body = "Check back soon for more campus moments.",
+  body,
   action,
 }: {
   title?: string;
@@ -23,28 +23,25 @@ export function Empty({
         <SearchX size={28} />
       </div>
       <h3>{title}</h3>
-      <p>{body}</p>
+      {body && <p>{body}</p>}
       {action}
     </div>
   );
 }
 export function PageTitle({
-  eyebrow,
   title,
   description,
   action,
 }: {
-  eyebrow?: string;
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
 }) {
   return (
     <div className="page-title">
       <div>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {action}
     </div>

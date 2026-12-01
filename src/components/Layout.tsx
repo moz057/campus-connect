@@ -24,7 +24,6 @@ import {
   UserRoundPen,
   Users,
   Building2,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
@@ -185,9 +184,6 @@ export default function Layout() {
         >
           <X />
         </button>
-        <div className="workspace-label">
-          <span className="live-dot" /> The Carolinian community
-        </div>
         <div className="nav-section-label">YOUR CAMPUS</div>
         <nav>
           {links.map(({ to, label, icon: Icon }) => (
@@ -270,26 +266,19 @@ export default function Layout() {
             Leadership
           </NavLink>
         )}
-        <div className="sidebar-bottom">
-          <div className="organizer-callout">
-            <span className="tiny-stars">
-              <Sparkles size={19} />
-            </span>
-            <strong>Bring your ideas to life.</strong>
-            <p>Your organization. Your next big event.</p>
-            <Link to={organizer ? "/admin/events/new" : "/organizers"}>
-              Organize an event <ArrowUpRight size={15} />
+        {!organizer && (
+          <div className="sidebar-bottom">
+            <Link
+              className="nav-item"
+              to="/organizers"
+              onClick={() => {
+                if (mobile) closeMobile();
+              }}
+            >
+              <ArrowUpRight size={19} aria-hidden="true" /> Organize an event
             </Link>
           </div>
-          <div className="university-lockup">
-            <span className="university-seal">
-              <GraduationCap size={21} />
-            </span>
-            <span>
-              University of San Carlos<small>Scientia · Virtus · Devotio</small>
-            </span>
-          </div>
-        </div>
+        )}
       </aside>
       <div className="main-shell" inert={mobile}>
         <header className="topbar">
@@ -437,7 +426,6 @@ export default function Layout() {
           <Outlet />
         </main>
         <footer className="site-footer">
-          <span>Made for the Carolinian community.</span>
           <span>
             CampusConnect <i /> University of San Carlos
           </span>
@@ -451,17 +439,11 @@ export function OrganizerInfo() {
     <>
       <div className="page-title">
         <div>
-          <span className="eyebrow">MAKE IT HAPPEN</span>
-          <h1>Great events start with you.</h1>
-          <p>
-            Bring your student organization’s next idea to the Carolinian
-            community.
-          </p>
+          <h1>Organize an event</h1>
         </div>
       </div>
       <div className="panel prose">
-        <GraduationCap size={38} className="green-text" />
-        <h2>Become a CampusConnect organizer</h2>
+        <h2>Organizer access</h2>
         <p>
           Organizer accounts can publish events, manage registrations, scan
           tickets, share announcements, and export attendance reports.

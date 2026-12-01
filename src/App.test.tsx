@@ -57,7 +57,7 @@ describe("student workflows in the browser demo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Account options" }));
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(
-      await screen.findByRole("heading", { name: "Welcome back." }),
+      await screen.findByRole("heading", { name: "Log in to CampusConnect" }),
     ).toBeTruthy();
     expect(window.location.pathname).toBe("/login");
   });

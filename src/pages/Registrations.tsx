@@ -37,9 +37,7 @@ export default function Registrations() {
   return (
     <>
       <PageTitle
-        eyebrow="YOUR CAMPUS PLANS"
         title="My registrations"
-        description="Your next experiences, all in one place. Keep your QR ticket handy."
         action={
           <Link className="button primary" to="/events">
             Find an event <ArrowUpRight size={16} />
@@ -149,12 +147,9 @@ export default function Registrations() {
           title={
             tab === "waitlisted"
               ? "No waitlisted events"
-              : "Your next experience is waiting"
-          }
-          body={
-            tab === "past"
-              ? "Your completed events will appear here."
-              : "Explore campus events and register for something that interests you."
+              : tab === "past"
+                ? "No past events"
+                : "No upcoming registrations"
           }
           action={
             <Link to="/events" className="button primary">

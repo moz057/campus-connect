@@ -176,9 +176,7 @@ export default function Attendance() {
   return (
     <>
       <PageTitle
-        eyebrow="WELCOME THEM IN"
-        title="Every arrival, accounted for."
-        description="Scan a campus pass or check in a student by hand."
+        title="Manage attendance"
         action={
           <button
             className="button"
@@ -217,8 +215,8 @@ export default function Attendance() {
       </div>
       {!event ? (
         <Empty
-          title="Create an event to get started"
-          body="Once students register, you can manage their attendance here."
+          title="No events with registration"
+          body="Create an event that requires registration to use the QR scanner or record attendance."
         />
       ) : (
         <>
@@ -227,7 +225,7 @@ export default function Attendance() {
               <span className="stat-icon pale-green">
                 <ScanLine size={25} />
               </span>
-              <h2>A quick scan. A warm welcome.</h2>
+              <h2>Scan a QR ticket</h2>
               <p>
                 Choose the right event above, then scan the student’s QR ticket.
               </p>
@@ -240,7 +238,6 @@ export default function Attendance() {
                   <div className="scan-placeholder">
                     <span />
                     <ScanLine size={70} strokeWidth={1} />
-                    <p>Their next campus moment starts here.</p>
                   </div>
                 )}
               </div>

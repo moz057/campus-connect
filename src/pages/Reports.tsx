@@ -124,9 +124,7 @@ export default function Reports() {
   return (
     <>
       <PageTitle
-        eyebrow="FROM MOMENTS TO MEANING"
-        title="See the difference you make."
-        description="Understand your events, celebrate participation, and plan what comes next."
+        title="Event reports"
         action={
           <button
             className="button primary"
@@ -255,7 +253,7 @@ export default function Reports() {
           </div>
         </section>
         <section className="panel chart-panel">
-          <h2>Showing up, by event</h2>
+          <h2>Attendance by event</h2>
           <p>Confirmed registrations compared with check-ins</p>
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height={260}>
@@ -314,7 +312,7 @@ export default function Reports() {
       </div>
       <section className="panel">
         <div className="panel-header">
-          <h2>Event performance</h2>
+          <h2>Event breakdown</h2>
           <span className="small-copy muted">{scoped.length} events</span>
         </div>
         {scoped.length ? (
@@ -396,8 +394,8 @@ export default function Reports() {
           </div>
         ) : (
           <Empty
-            title="Your impact starts here"
-            body="Reports will appear when your first event is published."
+            title="No event data yet"
+            body="Events that require registration appear here after publishing."
           />
         )}
       </section>

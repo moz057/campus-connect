@@ -250,16 +250,16 @@ export const demoAnnouncements: Announcement[] = [
   {
     id: "ann-1",
     event_id: null,
-    title: "Your next great campus memory starts here",
-    body: "Welcome to CampusConnect! Discover what’s happening, find your people, and keep all your event tickets in one place.",
+    title: "Using the CampusConnect demo",
+    body: "Browse the sample events and organizations. Try signing up, then open My registrations to find your test ticket.",
     created_by: "demo-admin",
     created_at: future(0, 8),
   },
   {
     id: "ann-2",
     event_id: null,
-    title: "Calling all student organizations",
-    body: "Have an event coming up? Your organization can coordinate with the Student Affairs Office to get organizer access and share it with the Carolinian community.",
+    title: "Organizer access for student organizations",
+    body: "Contact Student Affairs through your usual university channel to ask about organizer access.",
     created_by: "demo-admin",
     created_at: future(-1, 10),
   },
@@ -275,14 +275,12 @@ export const demoAnnouncements: Announcement[] = [
 
 // Existing waitlisted demo students have the same records used by attendance/reports.
 demoRegistrations.push(
-  ...demoPeople
-    .slice(81, 87)
-    .map((p, i) => ({
-      id: "waitlist-" + i,
-      event_id: "event-4",
-      user_id: p.id,
-      status: "waitlisted" as const,
-      qr_token: crypto.randomUUID(),
-      created_at: future(-1, 10 + i),
-    })),
+  ...demoPeople.slice(81, 87).map((p, i) => ({
+    id: "waitlist-" + i,
+    event_id: "event-4",
+    user_id: p.id,
+    status: "waitlisted" as const,
+    qr_token: crypto.randomUUID(),
+    created_at: future(-1, 10 + i),
+  })),
 );

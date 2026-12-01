@@ -8,7 +8,6 @@ import {
   EyeOff,
   ShieldCheck,
   Compass,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { Field, ErrorMessage, Loading } from "../components/Common";
@@ -162,44 +161,18 @@ export default function Auth() {
             CampusConnect<small>UNIVERSITY OF SAN CARLOS</small>
           </span>
         </Link>
-        <div>
-          <span className="hero-kicker">A LITTLE MORE CONNECTED.</span>
-          <h1>
-            Your campus.
-            <br />
-            Your people.{" "}
-            <br />
-            Your next chapter.
-          </h1>
-          <p>
-            One place for everything that brings{" "}
-            <br />
-            the Carolinian community together.
-          </p>
-          <Sparkles className="auth-art-star" aria-hidden="true" />
-        </div>
-        <small>Scientia · Virtus · Devotio</small>
       </div>
       <div className="auth-form-side">
         <Link className="back-link" to="/events">
           <ArrowLeft size={16} />
-          Back to campus
+          Back to events
         </Link>
         <div className="auth-form-wrap">
-          <span className="eyebrow">HELLO, CAROLINIAN</span>
-          <h1>{signup ? "Your community is waiting." : "Welcome back."}</h1>
-          <p>
-            {signup
-              ? "Create your account and make the most of campus life."
-              : "A new campus experience is just around the corner."}
-          </p>
+          <h1>{signup ? "Create your account" : "Log in to CampusConnect"}</h1>
           {demo && (
             <div className="demo-notice">
-              <strong>You’re exploring the demo.</strong>
-              <p>
-                Real accounts become available after connecting your Supabase
-                project. Choose a demo role below to try the app.
-              </p>
+              <strong>Demo mode</strong>
+              <p>Sample changes stay in this browser.</p>
             </div>
           )}
           <form onSubmit={submit}>
@@ -286,7 +259,7 @@ export default function Auth() {
               )}
           </form>
           <p className="auth-switch">
-            {signup ? "Already a Carolinian here?" : "New to CampusConnect?"}{" "}
+            {signup ? "Already have an account?" : "Need an account?"}{" "}
             <Link
               to={signup ? "/login" : "/register"}
               state={{ from: destination }}
@@ -303,7 +276,7 @@ export default function Auth() {
             <>
               <div className="or-divider">
                 <span />
-                EXPLORE THE DEMO
+                Choose a demo role
                 <span />
               </div>
               <div className="demo-roles">
@@ -341,7 +314,7 @@ export default function Auth() {
                   <ShieldCheck size={21} />
                   <strong>Organizer</strong>
                   <span>
-                    Manage & connect
+                    Manage campus events
                     <ArrowRight size={13} />
                   </span>
                 </button>

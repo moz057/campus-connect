@@ -15,7 +15,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { PageTitle, Empty, Loading, DateTile } from "../components/Common";
 import { dateLabel, timeLabel, initials } from "../lib/utils";
 export default function Dashboard() {
-  const { profile, demo } = useAuth();
+  const { demo } = useAuth();
   const { events, people, registrations, attendance, loading } =
     useWorkspaceData();
   if (loading) return <Loading />;
@@ -31,11 +31,7 @@ export default function Dashboard() {
   return (
     <>
       <PageTitle
-        eyebrow="ORGANIZER WORKSPACE"
-        title={
-          "Let’s make things happen, " + profile?.full_name.split(" ")[0] + "."
-        }
-        description="A little perspective on your campus. A clear view of what’s next."
+        title="Organizer dashboard"
         action={
           <Link to="/admin/events/new" className="button primary">
             <Plus size={17} />
@@ -97,7 +93,7 @@ export default function Dashboard() {
       <div className="dashboard-grid">
         <section className="panel dashboard-events">
           <div className="panel-header">
-            <h2>What’s coming up</h2>
+            <h2>Upcoming events</h2>
             <Link className="text-link" to="/events">
               All events <ArrowUpRight size={14} />
             </Link>
@@ -148,21 +144,14 @@ export default function Dashboard() {
             ))
           ) : (
             <Empty
-              title="Your calendar has room"
-              body="Create your first event and bring the campus together."
+              title="No upcoming events"
+              body="Create an event to add it to the campus calendar."
             />
           )}
         </section>
         <aside className="panel quick-actions">
-          <h2>Make your next move</h2>
-          <p>Good campus experiences start here.</p>
+          <h2>Organizer tools</h2>
           {[
-            {
-              to: "/admin/events/new",
-              icon: Plus,
-              title: "Create an event",
-              body: "Give your idea a place on campus",
-            },
             {
               to: "/admin/attendance",
               icon: ScanLine,
@@ -172,14 +161,14 @@ export default function Dashboard() {
             {
               to: "/notifications",
               icon: Megaphone,
-              title: "Share an update",
-              body: "Keep your community informed",
+              title: "Announcements",
+              body: "Read or post announcements",
             },
             {
               to: "/admin/reports",
               icon: TrendingUp,
-              title: "Explore reports",
-              body: "See the impact of your events",
+              title: "Event reports",
+              body: "View registrations and attendance",
             },
           ].map(({ to, icon: Icon, title, body }) => (
             <Link to={to} key={to}>
@@ -262,7 +251,7 @@ export default function Dashboard() {
           </div>
         ) : (
           <Empty
-            title="Ready for your first registration"
+            title="No registrations yet"
             body="Students will appear here after registering for an event."
           />
         )}

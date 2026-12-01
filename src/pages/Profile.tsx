@@ -53,11 +53,7 @@ export default function Profile() {
   }
   return (
     <>
-      <PageTitle
-        eyebrow="YOUR CORNER OF CAMPUS"
-        title="My profile"
-        description="A few details that help your campus get to know you."
-      />
+      <PageTitle title="My profile" />
       <div className="profile-layout">
         <aside className="panel profile-summary">
           <div className="avatar profile-avatar">

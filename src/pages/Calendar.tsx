@@ -109,9 +109,7 @@ export default function Calendar() {
   return (
     <>
       <PageTitle
-        eyebrow="MAKE ROOM FOR WHAT MATTERS"
-        title="Your campus, on the calendar"
-        description="Plan ahead for the talks, games, and moments you don’t want to miss."
+        title="Event calendar"
         action={
           <select
             aria-label="Filter calendar by category"

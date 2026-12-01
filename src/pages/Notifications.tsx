@@ -115,7 +115,6 @@ export default function Notifications() {
     <>
       <PageTitle
         title="Notifications"
-        description="Personal notifications and announcements from CampusConnect."
         action={
           <div className="button-row">
             <button
@@ -300,7 +299,9 @@ export default function Notifications() {
       ) : (
         <Empty
           title={
-            tab === "unread" ? "You're all caught up" : "No notifications yet"
+            tab === "unread"
+              ? "No unread notifications"
+              : "No notifications yet"
           }
         />
       )}

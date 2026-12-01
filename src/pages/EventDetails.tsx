@@ -245,7 +245,7 @@ export default function EventDetails() {
                       <Check size={18} />
                       {registration.status === "waitlisted"
                         ? "You’re on the waitlist."
-                        : "You’re on the list!"}
+                        : "You’re registered."}
                     </div>
                     {registration.status === "registered" ? (
                       <button
@@ -352,7 +352,7 @@ export default function EventDetails() {
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(window.location.href);
-                  notify("Event link copied. Share it with your friends!");
+                  notify("Event link copied.");
                 } catch {
                   notify(
                     "Copy the address from your browser to share this event.",

@@ -102,11 +102,7 @@ function EventEditor() {
     setBusy(true);
     try {
       const eventId = await saveEvent(event);
-      notify(
-        id
-          ? "Event updated."
-          : "Your event is live. Let’s bring people together!",
-      );
+      notify(id ? "Event updated." : "Event published.");
       navigate("/events/" + eventId);
     } catch (e) {
       setError((e as Error).message);
@@ -120,28 +116,14 @@ function EventEditor() {
         <ArrowLeft size={16} />
         Back to {id ? "event" : "dashboard"}
       </Link>
-      <PageTitle
-        eyebrow="CREATE A CAMPUS MOMENT"
-        title={
-          id ? "Give your event an update." : "Good things start with an idea."
-        }
-        description={
-          id
-            ? "Keep your community in the know with the latest details."
-            : "Tell the campus what’s happening. We’ll help bring everyone together."
-        }
-      />
+      <PageTitle title={id ? "Edit event" : "Create an event"} />
       <form className="event-form" onSubmit={submit}>
         <ErrorMessage message={error} />
         <div className="event-form-layout">
           <div>
             <section className="panel form-panel">
               <div className="form-step">
-                <span>01</span>
-                <div>
-                  <h2>The big picture</h2>
-                  <p>What should your fellow Carolinians know?</p>
-                </div>
+                <h2>Event details</h2>
               </div>
               <Field label="Event title">
                 <input
@@ -150,7 +132,6 @@ function EventEditor() {
                   maxLength={160}
                   value={form.title}
                   onChange={(e) => set("title", e.target.value)}
-                  placeholder="Give your event a great name"
                 />
               </Field>
               <Field label="Description">
@@ -161,7 +142,7 @@ function EventEditor() {
                   rows={6}
                   value={form.description}
                   onChange={(e) => set("description", e.target.value)}
-                  placeholder="What’s happening, who’s it for, and why should they be there?"
+                  placeholder="What will happen, and what should students bring?"
                 />
               </Field>
               <div className="form-grid">
@@ -208,11 +189,7 @@ function EventEditor() {
             </section>
             <section className="panel form-panel">
               <div className="form-step">
-                <span>02</span>
-                <div>
-                  <h2>A time and a place</h2>
-                  <p>Let’s put it on the calendar.</p>
-                </div>
+                <h2>Date and venue</h2>
               </div>
               <p className="calendar-timezone">
                 Enter dates in your device’s local timezone (
@@ -249,10 +226,7 @@ function EventEditor() {
             </section>
             <section className="panel form-panel">
               <div className="form-step">
-                <span>03</span>
-                <div>
-                  <h2>Attendance</h2>
-                </div>
+                <h2>Attendance</h2>
               </div>
               <Field
                 label="Attendance type"
@@ -361,13 +335,7 @@ function EventEditor() {
           <aside>
             <section className="panel form-panel">
               <div className="form-step">
-                <span>
-                  <ImagePlus size={18} />
-                </span>
-                <div>
-                  <h2>Set the scene</h2>
-                  <p>Add your event banner.</p>
-                </div>
+                <h2>Event image</h2>
               </div>
               <div className="banner-preview">
                 {form.banner_url ? (
@@ -381,7 +349,7 @@ function EventEditor() {
                 ) : (
                   <>
                     <ImagePlus size={36} />
-                    <p>Your event’s first impression</p>
+                    <p>No image selected</p>
                   </>
                 )}
               </div>

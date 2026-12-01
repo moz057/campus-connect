@@ -300,6 +300,9 @@ a:focus-visible {
   background: #c5dbbf;
   color: #4c744c;
 }
+.sidebar > .brand ~ .nav-section-label:not(.organization-label) {
+  margin-top: 20px;
+}
 .sidebar-bottom {
   margin-top: auto;
   padding-top: 50px;
@@ -1437,18 +1440,18 @@ a:focus-visible {
   font-weight: 650;
 }
 .campus-note p {
-  font-size: 9px;
-  color: #a19b81;
-  line-height: 1.9;
+  font-size: var(--caption-size);
+  color: #465544;
+  line-height: 1.5;
   margin-top: 8px;
 }
 .campus-note a {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 8px;
-  font-weight: 600;
-  color: #8e8152;
+  font-size: var(--caption-size);
+  font-weight: 650;
+  color: #465544;
   margin-top: 16px;
 }
 .community-note {
@@ -2233,13 +2236,13 @@ a:focus-visible {
   margin: 20px 0;
 }
 .demo-notice strong {
-  font-size: 11px;
-  font-weight: 500;
-  color: #8f8559;
+  font-size: var(--metadata-size);
+  font-weight: 650;
+  color: #61512d;
 }
 .demo-notice p {
-  font-size: 10px;
-  color: #a69a70;
+  font-size: var(--caption-size);
+  color: #61512d;
   margin: 5px 0 0;
   line-height: 1.8;
 }
@@ -2366,9 +2369,8 @@ a:focus-visible {
   align-items: center;
   gap: 12px;
   margin: 25px 0 17px;
-  font-size: 7px;
-  letter-spacing: 1.2px;
-  color: #a8b098;
+  font-size: var(--caption-size);
+  color: #526053;
 }
 .or-divider span {
   height: 1px;
@@ -4325,8 +4327,8 @@ tr:hover td {
     flex-direction: column;
   }
   .auth-art {
-    min-height: 290px;
-    padding: 27px 25px 23px;
+    min-height: 96px;
+    padding: 20px 25px;
   }
   .auth-art > .brand {
     font-size: 19px;

@@ -16,8 +16,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
-  Sparkles,
-  GraduationCap,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
@@ -431,29 +429,18 @@ export default function Discover() {
               Open full calendar <ArrowRight size={14} />
             </Link>
           </section>
-          <section className="campus-note">
-            <div className="campus-note-icon">
-              <Sparkles size={20} />
-            </div>
-            <span className="eyebrow">CAMPUS BULLETIN</span>
-            <h3>Stay in the loop.</h3>
-            <p>
-              {announcements[0]?.body ||
-                "Important updates, new opportunities, and all things Carolinian. Keep up with your campus community."}
-            </p>
-            <Link to="/notifications">
-              Read announcements <ArrowUpRight size={15} />
-            </Link>
-          </section>
-          <div className="community-note">
-            <GraduationCap size={22} />
-            <p>
-              A community of learners.
-              <br />
-              <strong>A lifetime of connections.</strong>
-            </p>
-            <span>EST. 1595</span>
-          </div>
+          {announcements[0] && (
+            <section
+              className="campus-note"
+              aria-label="Latest campus announcement"
+            >
+              <h3>{announcements[0].title}</h3>
+              <p>{announcements[0].body}</p>
+              <Link to="/notifications">
+                Read announcements <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </section>
+          )}
         </aside>
       </div>
     </>
