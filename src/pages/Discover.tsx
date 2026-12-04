@@ -34,7 +34,7 @@ const listPositions = new Map<string, ListPosition>();
 
 export default function Discover() {
   const { demo } = useAuth();
-  const { events, announcements, loading, error, refresh } = useData();
+  const { events, loading, error, refresh } = useData();
   const [params, setParams] = useSearchParams();
   const { key, search } = useLocation();
   const navigationType = useNavigationType();
@@ -429,18 +429,6 @@ export default function Discover() {
               Open full calendar <ArrowRight size={14} />
             </Link>
           </section>
-          {announcements[0] && (
-            <section
-              className="campus-note"
-              aria-label="Latest campus announcement"
-            >
-              <h3>{announcements[0].title}</h3>
-              <p>{announcements[0].body}</p>
-              <Link to="/notifications">
-                Read announcements <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-            </section>
-          )}
         </aside>
       </div>
     </>

@@ -6,7 +6,12 @@ import { dateLabel, timeLabel, isClosed } from "../lib/utils";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
 
-const stockBanner = /^\/images\/(campus|tech|sports|culture|community)\.jpg$/;
+const categoryPhotos: Partial<Record<string, string>> = {
+  Technology: "/images/tech.jpg",
+  "Arts & Culture": "/images/culture.jpg",
+  Sports: "/images/sports.jpg",
+  Community: "/images/community.jpg",
+};
 
 export default function EventCard({
   event: e,
@@ -38,27 +43,26 @@ export default function EventCard({
   else if (isClosed(e)) status = "Registration closed";
   else if (seats === 0) status = "Waitlist available";
 
-  const banner = e.banner_url;
+  const defaultBanner = categoryPhotos[e.category] ?? "/images/campus.jpg";
+  const customBanner = e.banner_url?.trim();
+  const banner =
+    customBanner && customBanner !== failedBanner ? customBanner : defaultBanner;
   const linkId = "event-link-" + e.id;
   return (
     <article className={"event-card " + (list ? "event-card-list" : "")}>
-      {banner && banner !== failedBanner && (
-        <div
-          className={
-            stockBanner.test(banner)
-              ? "event-card-media event-card-media-stock"
-              : "event-card-media"
+      <div className="event-card-media">
+        <img
+          key={banner}
+          className="event-image"
+          src={banner}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={
+            banner !== defaultBanner ? () => setFailedBanner(banner) : undefined
           }
-        >
-          <img
-            className="event-image"
-            src={banner}
-            alt=""
-            loading="lazy"
-            onError={() => setFailedBanner(banner)}
-          />
-        </div>
-      )}
+        />
+      </div>
       <div className="event-card-content">
         <div className="event-card-lead">
           <h2 className="event-title">{e.title}</h2>

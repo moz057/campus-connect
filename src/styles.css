@@ -670,13 +670,9 @@ a:focus-visible {
   border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
-  transition:
-    background 0.15s,
-    transform 0.15s;
 }
 .hero-button:hover {
   background: #ffd250;
-  transform: translateY(-1px);
 }
 .discovery-stats {
   display: grid;
@@ -831,9 +827,6 @@ a:focus-visible {
   font-weight: 550;
   color: #65735a;
   background: #fff;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
   white-space: nowrap;
 }
 .button:hover {
@@ -994,13 +987,10 @@ a:focus-visible {
   border-radius: 10px;
   background: #fff;
   overflow: hidden;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  transition: box-shadow 0.2s;
 }
-.event-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 7px 23px #2343220b;
+@media (hover: hover) {
+  .event-card:hover { box-shadow: 0 7px 23px #2343220b; }
 }
 .event-card-media {
   display: block;
@@ -1013,10 +1003,6 @@ a:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s;
-}
-.event-card:hover .event-image {
-  transform: scale(1.04);
 }
 .event-image-shade {
   position: absolute;
@@ -1410,49 +1396,6 @@ a:focus-visible {
 .coming-up > .text-link {
   font-size: 8px;
   margin-top: 2px;
-}
-.campus-note {
-  background: #f2eedf;
-  border: 1px solid #e9e3cd;
-  border-radius: 10px;
-  padding: 20px;
-  position: relative;
-  overflow: hidden;
-}
-.campus-note > * {
-  position: relative;
-  z-index: 1;
-}
-.campus-note-icon {
-  color: #b59c5a;
-  margin-bottom: 12px;
-}
-.campus-note .eyebrow {
-  font-size: 6px;
-  color: #b3a77d;
-  margin-bottom: 8px;
-  letter-spacing: 1.6px;
-}
-.campus-note h3 {
-  font-size: 18px;
-  color: #6b6749;
-  letter-spacing: -0.5px;
-  font-weight: 650;
-}
-.campus-note p {
-  font-size: var(--caption-size);
-  color: #465544;
-  line-height: 1.5;
-  margin-top: 8px;
-}
-.campus-note a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: var(--caption-size);
-  font-weight: 650;
-  color: #465544;
-  margin-top: 16px;
 }
 .community-note {
   display: flex;
@@ -5488,24 +5431,12 @@ tr:hover td {
   .events-section .view-toggle { display: none; }
   .events-section .event-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .events-section .category-tabs { margin-bottom: 12px; }
-  .events-section .event-card {
-    --event-card-inset: 16px;
-    --event-thumbnail-size: clamp(64px, 20vw, 96px);
-    position: relative;
-    border-radius: 12px;
-  }
-  .events-section .event-card-content { padding: var(--event-card-inset); }
+  .events-section .event-card { border-radius: 12px; }
+  .events-section .event-card-content { padding: 16px; }
   .events-section .event-card-media {
-    position: absolute;
-    inset-block-start: var(--event-card-inset);
-    inset-inline-end: var(--event-card-inset);
-    inline-size: var(--event-thumbnail-size);
-    block-size: var(--event-thumbnail-size);
-    border-radius: 8px;
-  }
-  .events-section .event-card:has(.event-card-media) .event-card-lead {
-    padding-inline-end: calc(var(--event-thumbnail-size) + 12px);
-    min-block-size: calc(var(--event-thumbnail-size) + 8px);
+    flex: none;
+    inline-size: 100%;
+    block-size: clamp(120px, 30vw, 180px);
   }
 }
 
@@ -5552,7 +5483,6 @@ tr:hover td {
 }
 
 @media (width > 800px) {
-  .event-card-media-stock { display: none; }
   .campus-hero.discover-promo {
     min-height: 0;
     margin-bottom: 20px;
@@ -5567,4 +5497,31 @@ tr:hover td {
     letter-spacing: -0.03em;
   }
   .discover-promo .hero-button { min-height: 44px; }
+}
+
+:is(.button, .hero-button, .icon-button, .category-tabs button, .view-toggle button, .mini-calendar button):not(:disabled, [aria-disabled="true"]):active {
+  filter: brightness(0.92);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .hero-button, .icon-button, .category-tabs button, .view-toggle button, .mini-calendar button) {
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  :is(.button, .hero-button, .icon-button, .category-tabs button, .view-toggle button, .mini-calendar button):not(:disabled, [aria-disabled="true"]):active {
+    transform: scale(0.97);
+    transition-duration: 75ms;
+  }
+
+  .event-cta svg { transition: transform 150ms ease-out; }
+  .event-cta:focus-visible svg { transform: translate(2px, -2px); }
+
+  @media (hover: hover) {
+    .event-image { transition: transform 200ms ease-out; }
+    .event-card:hover .event-image { transform: scale(1.04); }
+    .event-cta:hover svg { transform: translate(2px, -2px); }
+  }
 }
