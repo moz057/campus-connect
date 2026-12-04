@@ -62,6 +62,18 @@ describe("student workflows in the browser demo", () => {
     expect(window.location.pathname).toBe("/login");
   });
 
+  it.each(["/", "/events", "/events/"])(
+    "keeps one event search on %s",
+    (path) => {
+      window.history.replaceState({}, "", path);
+      render(<App />);
+      expect(screen.getByRole("textbox", { name: "Search events" })).toBeTruthy();
+      expect(
+        screen.queryByRole("textbox", { name: "Search campus events" }),
+      ).toBeNull();
+    },
+  );
+
   it("searches and filters upcoming events", async () => {
     render(<App />);
     expect(

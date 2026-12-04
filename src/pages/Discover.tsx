@@ -48,12 +48,28 @@ export default function Discover() {
   );
   const [limit, setLimit] = useState(pendingReturn.current?.limit ?? 6);
   const searchInput = useRef<HTMLInputElement>(null);
+  const eventResults = useRef<HTMLDivElement>(null);
   const q = params.get("q") || "",
     category = params.get("category") || "",
     organization = params.get("organization") || "",
     date = params.get("date") || "",
     availability = params.get("availability") || "";
+  const previousCategory = useRef(category);
   const [month, setMonth] = useState(new Date());
+
+  useLayoutEffect(() => {
+    if (previousCategory.current === category) return;
+    previousCategory.current = category;
+    if (!window.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches)
+      return;
+
+    const animation = eventResults.current?.animate?.(
+      [{ opacity: 0.82 }, { opacity: 1 }],
+      { duration: 160, easing: "ease-out" },
+    );
+    return () => animation?.cancel();
+  }, [category]);
+
   function filter(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -294,46 +310,48 @@ export default function Discover() {
                 </button>
               )}
             </div>
-            {loading ? (
-              <Loading />
-            ) : error ? (
-              <div className="error-message">
-                {error}
-                <button onClick={() => void refresh()}>Try again</button>
-              </div>
-            ) : filtered.length ? (
-              <>
-                <div className={view === "grid" ? "event-grid" : "event-list"}>
-                  {filtered.slice(0, limit).map((e) => (
-                    <EventCard
-                      key={e.id}
-                      event={e}
-                      list={view === "list"}
-                      navigationState={discoveryState}
-                      onOpen={rememberPosition}
-                    />
-                  ))}
+            <div className="event-results" ref={eventResults}>
+              {loading ? (
+                <Loading />
+              ) : error ? (
+                <div className="error-message">
+                  {error}
+                  <button onClick={() => void refresh()}>Try again</button>
                 </div>
-                {filtered.length > limit ? (
-                  <button
-                    className="button load-more"
-                    onClick={() => setLimit((n) => n + 6)}
-                  >
-                    Show more events <ArrowRight size={16} />
-                  </button>
-                ) : null}
-              </>
-            ) : (
-              <Empty
-                title="No events found"
-                body="Try another search or clear the filters."
-                action={
-                  <button className="button primary" onClick={clearFilters}>
-                    Clear filters
-                  </button>
-                }
-              />
-            )}
+              ) : filtered.length ? (
+                <>
+                  <div className={view === "grid" ? "event-grid" : "event-list"}>
+                    {filtered.slice(0, limit).map((e) => (
+                      <EventCard
+                        key={e.id}
+                        event={e}
+                        list={view === "list"}
+                        navigationState={discoveryState}
+                        onOpen={rememberPosition}
+                      />
+                    ))}
+                  </div>
+                  {filtered.length > limit ? (
+                    <button
+                      className="button load-more"
+                      onClick={() => setLimit((n) => n + 6)}
+                    >
+                      Show more events <ArrowRight size={16} />
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <Empty
+                  title="No events found"
+                  body="Try another search or clear the filters."
+                  action={
+                    <button className="button primary" onClick={clearFilters}>
+                      Clear filters
+                    </button>
+                  }
+                />
+              )}
+            </div>
           </section>
         </div>
         <aside className="discovery-rail">

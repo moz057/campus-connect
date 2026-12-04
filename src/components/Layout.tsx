@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
+  matchPath,
   NavLink,
   Outlet,
   useLocation,
@@ -53,6 +54,8 @@ export default function Layout() {
   const accountTrigger = useRef<HTMLButtonElement>(null);
   const location = useLocation(),
     navigate = useNavigate();
+  const isDiscover =
+    location.pathname === "/" || Boolean(matchPath("/events", location.pathname));
   const accountMenuOpen = Boolean(profile) && accountMenuKey === location.key;
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -99,10 +102,10 @@ export default function Layout() {
     };
   }, [mobile]);
   useEffect(() => {
-    if (location.pathname === "/" || location.pathname === "/events") {
+    if (isDiscover) {
       setQuery(new URLSearchParams(location.search).get("q") ?? "");
     }
-  }, [location.pathname, location.search]);
+  }, [isDiscover, location.search]);
 
   function closeMobile() {
     setMobile(false);
@@ -345,29 +348,27 @@ export default function Layout() {
             <strong>{section}</strong>
           </div>
           <div className="topbar-actions">
-            <form
-              className="global-search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const params = new URLSearchParams(
-                  location.pathname === "/" || location.pathname === "/events"
-                    ? location.search
-                    : "",
-                );
-                if (query.trim()) params.set("q", query.trim());
-                else params.delete("q");
-                navigate({ pathname: "/events", search: params.toString() });
-              }}
-            >
-              <Search size={17} />
-              <input
-                aria-label="Search campus events"
-                placeholder="Search campus events"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <kbd>↵</kbd>
-            </form>
+            {!isDiscover && (
+              <form
+                className="global-search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const params = new URLSearchParams();
+                  if (query.trim()) params.set("q", query.trim());
+                  else params.delete("q");
+                  navigate({ pathname: "/events", search: params.toString() });
+                }}
+              >
+                <Search size={17} />
+                <input
+                  aria-label="Search campus events"
+                  placeholder="Search campus events"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <kbd>↵</kbd>
+              </form>
+            )}
             {!demo && leading.length > 0 && (
               <span className="demo-pill">Student Leader</span>
             )}

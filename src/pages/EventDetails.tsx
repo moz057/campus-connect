@@ -134,7 +134,13 @@ export default function EventDetails() {
         <ArrowLeft size={16} />
         Back to events
       </Link>
-      <div className="detail-layout">
+      <div
+        className={
+          listState?.fromEventList
+            ? "detail-layout detail-layout-enter"
+            : "detail-layout"
+        }
+      >
         <header className="detail-heading">
           <h1 ref={heading} tabIndex={-1}>
             {e.title}
