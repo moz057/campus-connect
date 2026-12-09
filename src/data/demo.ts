@@ -233,12 +233,27 @@ export const demoRegistrations: Registration[] = demoEvents.flatMap((e, j) =>
     ),
   })),
 );
+// The demo student and demo leader attended both past events, so "My involvement" has records.
+for (const [j, eventId] of ["event-past-1", "event-past-2"].entries()) {
+  const event = demoEvents.find((e) => e.id === eventId)!;
+  event.filled = (event.filled || 0) + 2;
+  for (const userId of ["demo-student", "demo-leader"])
+    demoRegistrations.push({
+      id: "reg-" + userId + "-" + j,
+      event_id: eventId,
+      user_id: userId,
+      status: "registered",
+      qr_token: crypto.randomUUID(),
+      created_at: future(j ? -9 : -5, 9),
+    });
+}
 export const demoAttendance: Attendance[] = demoRegistrations
   .filter((r) => r.event_id === "event-past-1")
   .slice(0, 90)
   .concat(
     demoRegistrations.filter((r) => r.event_id === "event-past-2").slice(0, 78),
   )
+  .concat(demoRegistrations.filter((r) => r.id.startsWith("reg-demo-")))
   .map((r, i) => ({
     id: "attendance-" + i,
     registration_id: r.id,

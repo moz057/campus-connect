@@ -349,7 +349,7 @@ describe("organizer demo workflow", () => {
     });
     fireEvent.click(
       within(upcoming).getAllByRole("link", {
-        name: /View event details for/,
+        name: /View event/,
       })[0],
     );
     const details = await screen.findByRole("region", {
@@ -582,5 +582,59 @@ describe("organizer demo workflow", () => {
     expect(
       screen.queryByRole("heading", { name: "Campus coffee conversations" }),
     ).toBeNull();
+  });
+});
+
+describe("follows, involvement and calendar export", () => {
+  it("follows an organization and filters Discover to followed organizations", async () => {
+    window.history.replaceState({}, "", "/organizations/sports");
+    render(<App />);
+    const follow = await screen.findByRole(
+      "button",
+      { name: /Follow USC Sports Council/ },
+      { timeout: 5000 },
+    );
+    fireEvent.click(follow);
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("button", { name: /Following USC Sports Council/ })
+          .getAttribute("aria-pressed"),
+      ).toBe("true"),
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Discover events" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Following" }));
+    await waitFor(() =>
+      expect(window.location.search).toContain("following=1"),
+    );
+    const cards = screen.getAllByRole("article");
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards)
+      expect(within(card).getByText("Following")).toBeTruthy();
+  });
+
+  it("lists attended events on the involvement record", async () => {
+    window.history.replaceState({}, "", "/involvement");
+    render(<App />);
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: "My involvement" },
+        { timeout: 5000 },
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Carolinian Career Launchpad")).toBeTruthy();
+    expect(screen.getByText("Ideas into action: Leadership workshop")).toBeTruthy();
+    expect(screen.getByText("8")).toBeTruthy();
+  });
+
+  it("offers calendar export on an upcoming event", async () => {
+    window.history.replaceState({}, "", "/events/" + demoEvents[0].id);
+    render(<App />);
+    fireEvent.click(
+      await screen.findByText("Add to calendar", {}, { timeout: 5000 }),
+    );
+    const google = screen.getByRole("link", { name: /Google Calendar/ });
+    expect(google.getAttribute("href")).toContain("calendar.google.com");
   });
 });

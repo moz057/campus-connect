@@ -6,10 +6,26 @@ export interface Organization {
   name: string;
   description: string;
   logo_url: string;
+  cover_url?: string;
   faculty_adviser: string;
   created_by: string | null;
   created_at: string;
   archived_at: string | null;
+}
+export interface OrganizationFollow {
+  organization_id: string;
+  student_id: string;
+  created_at: string;
+}
+export interface OrganizationStats {
+  organization_id: string;
+  members: number;
+  followers: number;
+}
+export interface OrganizationLeader {
+  organization_id: string;
+  full_name: string;
+  position: string;
 }
 export interface LeadershipTerm {
   organization_id: string;

@@ -96,11 +96,14 @@ export default function Ticket({
                 event_id: event.id,
                 token: registration.qr_token,
               })}
-              size={190}
+              size={220}
               level="M"
               marginSize={2}
             />
           </div>
+          <p className="ticket-brightness">
+            Turn your screen brightness up so the code scans quickly.
+          </p>
           <h3>{profile?.full_name}</h3>
           <span className="muted">{profile?.student_id}</span>
           <div className="ticket-divider" />

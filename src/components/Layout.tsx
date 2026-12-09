@@ -25,6 +25,7 @@ import {
   UserRoundPen,
   Users,
   Building2,
+  Award,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
@@ -128,6 +129,7 @@ export default function Layout() {
     { to: "/events", label: "Discover events", icon: Compass },
     { to: "/calendar", label: "Event calendar", icon: CalendarDays },
     { to: "/registrations", label: "My registrations", icon: Ticket },
+    { to: "/involvement", label: "My involvement", icon: Award },
     { to: "/notifications", label: "Notifications", icon: Bell },
     { to: "/organizations", label: "Organizations", icon: Building2 },
   ];
@@ -431,6 +433,38 @@ export default function Layout() {
             CampusConnect <i /> University of San Carlos
           </span>
         </footer>
+        <nav className="bottom-tabs" aria-label="Quick navigation">
+          {[
+            { to: "/events", label: "Discover", icon: Compass },
+            { to: "/calendar", label: "Calendar", icon: CalendarDays },
+            { to: "/registrations", label: "Tickets", icon: Ticket },
+            { to: "/notifications", label: "Alerts", icon: Bell },
+          ].map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                "bottom-tab " +
+                (isActive || (to === "/events" && location.pathname === "/")
+                  ? "active"
+                  : "")
+              }
+            >
+              <span className="bottom-tab-icon">
+                <Icon size={21} aria-hidden="true" />
+                {to === "/notifications" && unread > 0 && (
+                  <span className="bottom-tab-count">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
+              </span>
+              {label}
+              {to === "/notifications" && unread > 0 && (
+                <span className="sr-only">, {unread} unread</span>
+              )}
+            </NavLink>
+          ))}
+        </nav>
       </div>
     </div>
   );

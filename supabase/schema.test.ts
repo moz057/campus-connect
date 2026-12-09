@@ -113,6 +113,15 @@ beforeAll(async () => {
       "utf8",
     ),
   );
+  await db.exec(
+    readFileSync(
+      new URL(
+        "./migrations/202612090001_follows_reminders_org_pages.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
 }, 30000);
 afterAll(async () => {
   await db.close();
@@ -965,4 +974,103 @@ it("rejects event registration for walk-in listings and protects existing regist
       [walkIn.id],
     ),
   ).rejects.toThrow("already has registrations or a waitlist");
+});
+
+it("lets students follow organizations, notifies followers of new events, and sends each reminder once", async () => {
+  await actor(ids.admin);
+  const {
+    rows: [org],
+  } = await db.query<{ id: string; cover_url: string }>(
+    "select * from public.save_organization(null,'Followable Society','','','',$1)",
+    ["https://example.com/cover.jpg"],
+  );
+  expect(org.cover_url).toBe("https://example.com/cover.jpg");
+  const {
+    rows: [kept],
+  } = await db.query<{ cover_url: string }>(
+    "select * from public.save_organization($1,'Followable Society','Updated','','')",
+    [org.id],
+  );
+  expect(kept.cover_url).toBe("https://example.com/cover.jpg");
+  await expect(
+    db.query(
+      "select * from public.save_organization($1,'Followable Society','','','','javascript:alert(1)')",
+      [org.id],
+    ),
+  ).rejects.toThrow(/cover photo/);
+
+  await actor(ids.a);
+  await db.query(
+    "insert into public.organization_follows(organization_id,student_id) values($1,$2)",
+    [org.id, ids.a],
+  );
+  await expect(
+    db.query(
+      "insert into public.organization_follows(organization_id,student_id) values($1,$2)",
+      [org.id, ids.b],
+    ),
+  ).rejects.toThrow();
+  await actor(ids.b);
+  expect(
+    (await db.query("select * from public.organization_follows")).rows,
+  ).toHaveLength(0);
+  await actor(null, "anon");
+  const stats = (
+    await db.query<{ followers: number }>(
+      "select followers from public.organization_stats() where organization_id=$1",
+      [org.id],
+    )
+  ).rows[0];
+  expect(Number(stats.followers)).toBe(1);
+  await expect(
+    db.query("select * from public.organization_leaders()"),
+  ).rejects.toThrow();
+
+  await actor(ids.admin);
+  const {
+    rows: [event],
+  } = await db.query<{ id: string }>(
+    `insert into public.events(title,description,category,venue,start_time,end_time,capacity,registration_deadline,created_by,organization_id)
+     values ('Followed meetup','A meetup for followers.','Academic','Talamban',now()+interval '20 hours',now()+interval '22 hours',10,now()+interval '10 hours',$1,$2)
+     returning id`,
+    [ids.admin, org.id],
+  );
+  await actor(ids.a);
+  expect(
+    (
+      await db.query(
+        "select id from public.notifications where event_id=$1 and type='followed_organization_event'",
+        [event.id],
+      )
+    ).rows,
+  ).toHaveLength(1);
+  await register(event.id);
+  await expect(
+    db.query("select public.send_event_reminders()"),
+  ).rejects.toThrow();
+
+  const reminders = async () => {
+    await actor(ids.a);
+    return (
+      await db.query<{ title: string }>(
+        "select title from public.notifications where event_id=$1 and type='event_reminder' order by created_at",
+        [event.id],
+      )
+    ).rows.map((row) => row.title);
+  };
+  await db.exec("reset role");
+  await db.query("select public.send_event_reminders()");
+  await db.query("select public.send_event_reminders()");
+  expect(await reminders()).toEqual(["Starts within a day"]);
+  await db.exec("reset role");
+  await db.query(
+    "update public.events set start_time=now()+interval '30 minutes', registration_deadline=now()+interval '10 minutes' where id=$1",
+    [event.id],
+  );
+  await db.query("select public.send_event_reminders()");
+  await db.query("select public.send_event_reminders()");
+  expect(await reminders()).toEqual([
+    "Starts within a day",
+    "Starts within the hour",
+  ]);
 });

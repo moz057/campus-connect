@@ -21,14 +21,17 @@ import type {
   Membership,
   Nomination,
   Organization,
+  OrganizationFollow,
   OrganizationJoinRequest,
+  OrganizationLeader,
+  OrganizationStats,
   StudentSummary,
 } from "../lib/types";
 
 type OrganizationDraft = Pick<
   Organization,
   "name" | "description" | "logo_url" | "faculty_adviser"
->;
+> & { cover_url?: string };
 type NoticeDraft = Omit<CampusNotification, "id" | "created_at" | "read_at">;
 interface Directory {
   organizations: Organization[];
@@ -39,6 +42,9 @@ interface Directory {
   leadershipPeople: StudentSummary[];
   notifications: CampusNotification[];
   announcementReads: AnnouncementRead[];
+  follows: OrganizationFollow[];
+  stats: OrganizationStats[];
+  leaders: OrganizationLeader[];
 }
 const empty: Directory = {
   organizations: [],
@@ -49,6 +55,9 @@ const empty: Directory = {
   leadershipPeople: [],
   notifications: [],
   announcementReads: [],
+  follows: [],
+  stats: [],
+  leaders: [],
 };
 const demoKey = "cc-organization-workflows";
 export const campusDate = () =>
@@ -81,15 +90,16 @@ function demoDirectory(): Directory {
     // Use fresh sample records if browser storage is unavailable.
   }
   const organizations = [
-    ["cis", "Computer and Information Sciences Council"],
-    ["culture", "USC Cultural Council"],
-    ["sports", "USC Sports Council"],
-    ["student-council", "University Student Council"],
-  ].map(([id, name]) => ({
+    ["cis", "Computer and Information Sciences Council", "tech.jpg"],
+    ["culture", "USC Cultural Council", "culture.jpg"],
+    ["sports", "USC Sports Council", "sports.jpg"],
+    ["student-council", "University Student Council", "campus.jpg"],
+  ].map(([id, name, cover]) => ({
     id,
     name,
     description: "",
     logo_url: "",
+    cover_url: "/images/" + cover,
     faculty_adviser: "",
     created_by: "demo-admin",
     created_at: new Date().toISOString(),
@@ -98,6 +108,13 @@ function demoDirectory(): Directory {
   return {
     ...empty,
     organizations,
+    follows: [
+      {
+        organization_id: "cis",
+        student_id: "demo-student",
+        created_at: new Date().toISOString(),
+      },
+    ],
     memberships: [
       {
         id: "demo-cis-leader",
@@ -190,6 +207,10 @@ interface OrganizationValue extends Directory {
     announcement?: boolean,
   ) => Promise<void>;
   addDemoNotices: (notices: NoticeDraft[]) => void;
+  following: (id?: string | null) => boolean;
+  follow: (id: string, on: boolean) => Promise<void>;
+  statsFor: (id: string) => { members: number; followers: number };
+  leadersOf: (id: string) => OrganizationLeader[];
 }
 const Context = createContext<OrganizationValue>(null!);
 
@@ -250,6 +271,37 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
           ? rows<AnnouncementRead>("announcement_reads", "announcement_id")
           : [],
       ]);
+      // Added by the engagement migration. Older databases keep working without them.
+      const optional = <T,>(load: () => Promise<T[]>) =>
+        load().catch(() => [] as T[]);
+      const [follows, stats, leaders] = await Promise.all([
+        user
+          ? optional(() =>
+              rows<OrganizationFollow>(
+                "organization_follows",
+                "organization_id",
+              ),
+            )
+          : [],
+        optional(() =>
+          readPages<OrganizationStats>((from, to) =>
+            client
+              .rpc("organization_stats")
+              .order("organization_id")
+              .range(from, to),
+          ),
+        ),
+        user
+          ? optional(() =>
+              readPages<OrganizationLeader>((from, to) =>
+                client
+                  .rpc("organization_leaders")
+                  .order("organization_id")
+                  .range(from, to),
+              ),
+            )
+          : [],
+      ]);
       if (current === request.current) {
         setDirectory({
           organizations,
@@ -260,6 +312,9 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
           leadershipPeople,
           notifications,
           announcementReads,
+          follows,
+          stats,
+          leaders,
         });
         setLoadedFor(user);
       }
@@ -314,6 +369,76 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
       : (leading[0]?.id ?? "");
   const canManage = (id?: string | null) =>
     admin || leading.some((org) => org.id === id);
+  const following = (id?: string | null) =>
+    Boolean(id) &&
+    data.follows.some((f) => f.organization_id === id && f.student_id === user);
+  async function follow(id: string, on: boolean) {
+    if (!profile) throw Error("Please log in to follow organizations.");
+    if (supabase) {
+      const { error } = on
+        ? await supabase
+            .from("organization_follows")
+            .upsert(
+              { organization_id: id, student_id: user },
+              {
+                onConflict: "organization_id,student_id",
+                ignoreDuplicates: true,
+              },
+            )
+        : await supabase
+            .from("organization_follows")
+            .delete()
+            .eq("organization_id", id)
+            .eq("student_id", user);
+      if (error) throw error;
+      await refresh();
+      return;
+    }
+    setDirectory((state) => ({
+      ...state,
+      follows: on
+        ? [
+            ...state.follows.filter(
+              (f) => f.organization_id !== id || f.student_id !== user,
+            ),
+            {
+              organization_id: id,
+              student_id: user,
+              created_at: new Date().toISOString(),
+            },
+          ]
+        : state.follows.filter(
+            (f) => f.organization_id !== id || f.student_id !== user,
+          ),
+    }));
+  }
+  function statsFor(id: string) {
+    if (!demo) {
+      const row = data.stats.find((s) => s.organization_id === id);
+      return {
+        members: Number(row?.members ?? 0),
+        followers: Number(row?.followers ?? 0),
+      };
+    }
+    return {
+      members: data.memberships.filter(
+        (m) => m.organization_id === id && !m.revoked_at,
+      ).length,
+      followers: data.follows.filter((f) => f.organization_id === id).length,
+    };
+  }
+  function leadersOf(id: string): OrganizationLeader[] {
+    if (!demo) return data.leaders.filter((l) => l.organization_id === id);
+    return data.memberships
+      .filter((m) => m.organization_id === id && isActiveLeader(m, today))
+      .map((m) => ({
+        organization_id: id,
+        full_name:
+          demoStudents.find((p) => p.id === m.student_id)?.full_name ??
+          "Student leader",
+        position: m.position ?? "Leader",
+      }));
+  }
   const addDemoNotices = (notices: NoticeDraft[]) => {
     if (demo && notices.length)
       setDirectory((state) => ({
@@ -434,6 +559,7 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
         p_description: draft.description,
         p_logo_url: draft.logo_url,
         p_adviser: draft.faculty_adviser,
+        ...(draft.cover_url !== undefined && { p_cover_url: draft.cover_url }),
       });
       await refresh();
       return;
@@ -942,6 +1068,10 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
         review,
         markRead,
         addDemoNotices,
+        following,
+        follow,
+        statsFor,
+        leadersOf,
       }}
     >
       {children}
