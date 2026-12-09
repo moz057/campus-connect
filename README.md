@@ -166,6 +166,6 @@ Apply [202612090001_follows_reminders_org_pages.sql](supabase/migrations/2026120
 - **Organization pages.** A cover photo field (university admins set it in **Manage organizations**; event photos are used when it's empty), member and follower counts, and the current officers' names and positions for signed-in users. Student IDs are not shown.
 - **Event reminders.** `send_event_reminders()` sends an in-app notification a day before and an hour before each confirmed registration, once each. The migration schedules it every 10 minutes with `pg_cron`, which Supabase provides. If your database has no `pg_cron`, the migration prints a notice; schedule `select public.send_event_reminders();` another way. Reminders are in-app only; email reminders need an email provider.
 
-Without the migration the app still loads, but following, counts and officers stay empty and saving an organization fails.
+Without the migration everything that existed before keeps working, including saving organizations. Follow buttons, counts, officers, cover photo saving and reminders stay hidden or off until it runs.
 
 Frontend-only additions: **Add to calendar** (Google Calendar link or an `.ics` file for Apple Calendar and Outlook, with a one-hour alert), **Share this event** (the phone's share sheet, or copy link on desktop), **My involvement** (attended events, hours and positions, printable as a PDF), Discover grouped by Today / Tomorrow / This week / Next week / Later, and a bottom tab bar with a full-screen QR ticket on phones.

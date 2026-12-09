@@ -45,6 +45,8 @@ interface Directory {
   follows: OrganizationFollow[];
   stats: OrganizationStats[];
   leaders: OrganizationLeader[];
+  /** False until the follows/reminders migration is applied to the database. */
+  upgraded: boolean;
 }
 const empty: Directory = {
   organizations: [],
@@ -58,6 +60,7 @@ const empty: Directory = {
   follows: [],
   stats: [],
   leaders: [],
+  upgraded: false,
 };
 const demoKey = "cc-organization-workflows";
 export const campusDate = () =>
@@ -85,7 +88,7 @@ function dateIn(days: number) {
 function demoDirectory(): Directory {
   try {
     const saved = localStorage.getItem(demoKey);
-    if (saved) return { ...empty, ...JSON.parse(saved) };
+    if (saved) return { ...empty, ...JSON.parse(saved), upgraded: true };
   } catch {
     // Use fresh sample records if browser storage is unavailable.
   }
@@ -107,6 +110,7 @@ function demoDirectory(): Directory {
   }));
   return {
     ...empty,
+    upgraded: true,
     organizations,
     follows: [
       {
@@ -283,14 +287,12 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
               ),
             )
           : [],
-        optional(() =>
-          readPages<OrganizationStats>((from, to) =>
-            client
-              .rpc("organization_stats")
-              .order("organization_id")
-              .range(from, to),
-          ),
-        ),
+        readPages<OrganizationStats>((from, to) =>
+          client
+            .rpc("organization_stats")
+            .order("organization_id")
+            .range(from, to),
+        ).catch(() => null),
         user
           ? optional(() =>
               readPages<OrganizationLeader>((from, to) =>
@@ -313,8 +315,9 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
           notifications,
           announcementReads,
           follows,
-          stats,
+          stats: stats ?? [],
           leaders,
+          upgraded: stats !== null,
         });
         setLoadedFor(user);
       }
@@ -376,15 +379,13 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
     if (!profile) throw Error("Please log in to follow organizations.");
     if (supabase) {
       const { error } = on
-        ? await supabase
-            .from("organization_follows")
-            .upsert(
-              { organization_id: id, student_id: user },
-              {
-                onConflict: "organization_id,student_id",
-                ignoreDuplicates: true,
-              },
-            )
+        ? await supabase.from("organization_follows").upsert(
+            { organization_id: id, student_id: user },
+            {
+              onConflict: "organization_id,student_id",
+              ignoreDuplicates: true,
+            },
+          )
         : await supabase
             .from("organization_follows")
             .delete()
@@ -559,7 +560,8 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
         p_description: draft.description,
         p_logo_url: draft.logo_url,
         p_adviser: draft.faculty_adviser,
-        ...(draft.cover_url !== undefined && { p_cover_url: draft.cover_url }),
+        ...(data.upgraded &&
+          draft.cover_url !== undefined && { p_cover_url: draft.cover_url }),
       });
       await refresh();
       return;

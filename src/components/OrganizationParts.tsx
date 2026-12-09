@@ -46,10 +46,11 @@ export function FollowButton({
   compact?: boolean;
 }) {
   const { profile } = useAuth();
-  const { following, follow } = useOrganizations();
+  const { following, follow, upgraded } = useOrganizations();
   const notify = useToast();
   const [busy, setBusy] = useState(false);
-  if (organization.archived_at || profile?.role === "admin") return null;
+  if (!upgraded || organization.archived_at || profile?.role === "admin")
+    return null;
   if (!profile)
     return compact ? null : (
       <Link

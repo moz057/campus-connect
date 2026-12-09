@@ -177,6 +177,7 @@ export function OrganizationDirectory() {
   const { id } = useParams();
   const { organizations, loading, error, statsFor, leadersOf, following } =
     useOrganizations();
+  const { upgraded } = useOrganizations();
   const { profile } = useAuth();
   const { events, loading: eventsLoading } = useData();
   if (loading) return <Loading />;
@@ -267,7 +268,8 @@ export function OrganizationDirectory() {
                 ) : (
                   <p className="muted">
                     No upcoming events.{" "}
-                    {profile?.role !== "admin" &&
+                    {upgraded &&
+                      profile?.role !== "admin" &&
                       !following(id) &&
                       "Follow to hear when they post one."}
                   </p>
