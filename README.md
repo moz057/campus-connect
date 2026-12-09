@@ -18,7 +18,9 @@ campusconnect/
 ├── public/images/     Local stock photography
 ├── supabase/
 │   ├── schema.sql     Tables, indexes, auth trigger, RLS, RPCs, storage policies
+│   ├── migrations/    Incremental changes, applied in order after schema.sql
 │   ├── seed.sql       Optional example events and a global announcement
+│   ├── demo_seed.sql  Optional sample organizations, events and announcement
 │   └── schema.test.ts PostgreSQL integration and authorization smoke tests
 ├── .env.example
 ├── package.json
@@ -28,10 +30,24 @@ campusconnect/
 ## Setup: 1. Create your Supabase project
 
 1. Create a project at https://supabase.com/dashboard in your organization. Choose a suitable database region and a strong database password.
-2. In the SQL Editor, run `supabase/schema.sql` once for a fresh project, then apply the files in `supabase/migrations` in filename order. For an existing CampusConnect project, apply only the migrations it has yet to receive.
+2. In the SQL Editor, run `supabase/schema.sql` once for a fresh project, then apply every migration listed in [Database migrations](#database-migrations) in that order. For an existing CampusConnect project, apply only the migrations it has yet to receive.
 3. In **Authentication → Providers**, enable Email/Password. Email confirmation is recommended. Configure an SMTP provider before real student onboarding; Supabase's default email delivery has limits.
 4. In **Authentication → URL Configuration**, set the Site URL to your production origin. Add the full production `/auth/callback` URL and `http://localhost:5173/auth/callback` for local signup tests. Use the actual Vite port.
 5. The SQL creates two public image buckets, `avatars` (2 MB) and `event-banners` (5 MB), with MIME restrictions and upload policies. Never place private documents in these public buckets.
+
+## Database migrations
+
+Run `supabase/schema.sql` first on a fresh database. Then apply each file in `supabase/migrations` once, in this order. Each migration runs in its own transaction. Deploy the matching frontend only after the database has every migration it needs.
+
+| Order | Migration | What it adds |
+| --- | --- | --- |
+| 1 | [202611190001_organizations_leadership.sql](supabase/migrations/202611190001_organizations_leadership.sql) | Recognized organizations, leadership terms, nominations, audit history, personal notifications, and announcement read receipts. See [Apply the organization and leadership migration](#apply-the-organization-and-leadership-migration). |
+| 2 | [202611190002_event_registration_forms.sql](supabase/migrations/202611190002_event_registration_forms.sql) | Optional external registration form links on events. See [External event forms](#external-event-forms). |
+| 3 | [202611190003_organization_join_requests.sql](supabase/migrations/202611190003_organization_join_requests.sql) | Student requests to join organizations. See [Organization membership requests](#organization-membership-requests). |
+| 4 | [202611190004_promote_waitlist_on_capacity_increase.sql](supabase/migrations/202611190004_promote_waitlist_on_capacity_increase.sql) | Promotes waitlisted students when an event's capacity increases. See [Waitlist promotion on capacity increase](#waitlist-promotion-on-capacity-increase). |
+| 5 | [202612010001_walk_in_events.sql](supabase/migrations/202612010001_walk_in_events.sql) | Walk-in events that need no registration. See [Walk-in events](#walk-in-events). |
+
+When you add a migration, add a row here and keep filenames sortable by date so that filename order matches this table. `supabase/schema.test.ts` applies the same sequence.
 
 ## Setup: 2. Configure and run the app
 
@@ -145,6 +161,16 @@ Apply [202611190002_event_registration_forms.sql](supabase/migrations/2026111900
 ## Organization membership requests
 
 Apply [202611190003_organization_join_requests.sql](supabase/migrations/202611190003_organization_join_requests.sql) after the event forms migration and before deploying the matching frontend. Students open an organization and select **Request to join**. Its active leaders can approve or decline the request under **Leadership**, under **Membership requests**. University admins can also review requests in **Manage organizations**. On approval the organization appears on the student's profile. Existing membership rows are preserved; legacy profile text grants no membership.
+
+## Waitlist promotion on capacity increase
+
+Apply [202611190004_promote_waitlist_on_capacity_increase.sql](supabase/migrations/202611190004_promote_waitlist_on_capacity_increase.sql) after the membership requests migration. While registration is open, raising an event's capacity promotes waitlisted students in order. Each promoted student receives a new QR ticket and a notification. Cancelled events, events past their registration deadline, and events that have started are unchanged.
+
+## Walk-in events
+
+Apply [202612010001_walk_in_events.sql](supabase/migrations/202612010001_walk_in_events.sql) after the waitlist promotion migration and before deploying the matching frontend. It adds `registration_required` to events, defaulting to `true`, so existing events keep requiring registration. Walk-in events reject registration and cannot use an external registration form. An event that already has registrations or a waitlist cannot be converted to walk-in.
+
+## Sample content
 
 To populate a presentation project with sample content, run [demo_seed.sql](supabase/demo_seed.sql) after the organization and leadership migration. It adds three sample organizations, six upcoming events, and one announcement. Fixed IDs identify the sample records. Rerunning the script refreshes listings that still have their original DEMO prefix and preserves their dates. The script creates no accounts or registrations.
 
