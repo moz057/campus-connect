@@ -97,7 +97,7 @@ export default function Attendance() {
       if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value))
         throw Error("Enter a valid QR token or scan a CampusConnect ticket.");
       await checkInRef.current(selectedRef.current, value);
-      notify("Student checked in. Welcome to the event!");
+      notify("Student checked in");
       setToken("");
     } catch (e) {
       setError((e as Error).message);

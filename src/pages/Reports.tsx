@@ -178,11 +178,8 @@ export default function Reports() {
             icon: Ticket,
             color: "pale-peach",
           },
-        ].map(({ label, value, icon: Icon, color }) => (
+        ].map(({ label, value }) => (
           <div className="panel metric-card" key={label}>
-            <span className={"stat-icon " + color}>
-              <Icon size={21} />
-            </span>
             <span className="metric-label">{label}</span>
             <strong>{value}</strong>
             <small>
@@ -211,18 +208,18 @@ export default function Reports() {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#1B5E20" stopOpacity={0.2} />
+                    <stop offset="0%" stopColor="#1B5E20" stopOpacity={0.14} />
                     <stop offset="100%" stopColor="#1B5E20" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#e8ece5"
+                  stroke="#e6e7e3"
                 />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 10 }}
+                  tick={{ fontSize: 12, fill: "#686e68" }}
                   tickLine={false}
                   axisLine={false}
                   interval="preserveStartEnd"
@@ -230,14 +227,14 @@ export default function Reports() {
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12, fill: "#686e68" }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 12,
-                    borderColor: "#e2e8dd",
+                    borderRadius: 8,
+                    borderColor: "#dcddd8",
                     fontSize: 12,
                   }}
                 />
@@ -245,7 +242,7 @@ export default function Reports() {
                   type="monotone"
                   dataKey="Registrations"
                   stroke="#1B5E20"
-                  strokeWidth={2.5}
+                  strokeWidth={2}
                   fill="url(#greenGradient)"
                 />
               </AreaChart>
@@ -264,11 +261,11 @@ export default function Reports() {
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#e8ece5"
+                  stroke="#e6e7e3"
                 />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 9 }}
+                  tick={{ fontSize: 12, fill: "#686e68" }}
                   tickLine={false}
                   axisLine={false}
                   interval={0}
@@ -276,7 +273,7 @@ export default function Reports() {
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 12, fill: "#686e68" }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -285,23 +282,23 @@ export default function Reports() {
                     payload?.[0]?.payload?.fullName || ""
                   }
                   contentStyle={{
-                    borderRadius: 12,
-                    borderColor: "#e2e8dd",
+                    borderRadius: 8,
+                    borderColor: "#dcddd8",
                     fontSize: 12,
                     maxWidth: 250,
                     whiteSpace: "normal",
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 12, color: "#4b514b" }} />
                 <Bar
                   dataKey="Registered"
-                  fill="#1B5E20"
+                  fill="#cfd2cb"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={32}
                 />
                 <Bar
                   dataKey="Attended"
-                  fill="#FFC20E"
+                  fill="#1B5E20"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={32}
                 />

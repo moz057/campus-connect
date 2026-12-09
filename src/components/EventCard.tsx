@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarDays, MapPin, Users } from "lucide-react";
+import { CalendarDays, MapPin, Users } from "lucide-react";
 import type { CampusEvent } from "../lib/types";
 import { dateLabel, timeLabel, isClosed } from "../lib/utils";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
+import { DateTile } from "./Common";
 
 const categoryPhotos: Partial<Record<string, string>> = {
   Technology: "/images/tech.jpg",
@@ -62,6 +63,9 @@ export default function EventCard({
             banner !== defaultBanner ? () => setFailedBanner(banner) : undefined
           }
         />
+        <div className="event-card-date" aria-hidden="true">
+          <DateTile value={e.start_time} />
+        </div>
       </div>
       <div className="event-card-content">
         <div className="event-card-lead">
@@ -121,7 +125,6 @@ export default function EventCard({
             className="button event-cta"
           >
             View event<span className="sr-only">: {e.title}</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>

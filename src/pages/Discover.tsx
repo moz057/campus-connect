@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
   Search,
   SlidersHorizontal,
   LayoutGrid,
@@ -177,10 +176,7 @@ export default function Discover() {
           <section className="campus-hero discover-promo">
             <div className="hero-image" />
             <div className="hero-text">
-              <h2>Your campus. Your community.</h2>
-              <a href="#upcoming-events" className="hero-button">
-                Discover what’s on <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
+              <h2>Talks, games and gatherings across USC</h2>
             </div>
           </section>
           <section id="upcoming-events" className="events-section">

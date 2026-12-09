@@ -158,7 +158,7 @@ export default function Auth() {
             <GraduationCap size={27} />
           </span>
           <span>
-            CampusConnect<small>UNIVERSITY OF SAN CARLOS</small>
+            CampusConnect<small>University of San Carlos</small>
           </span>
         </Link>
       </div>
@@ -324,9 +324,6 @@ export default function Auth() {
               </p>
             </>
           )}
-          <p className="auth-footnote">
-            <ShieldCheck size={14} /> Your campus account. Your personal space.
-          </p>
         </div>
       </div>
     </div>

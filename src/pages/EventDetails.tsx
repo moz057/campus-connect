@@ -330,7 +330,7 @@ export default function EventDetails() {
                             ),
                           full
                             ? "You’re on the waitlist."
-                            : "You’re registered! Your QR ticket is ready.",
+                            : "You’re registered. Your QR ticket is ready.",
                         );
                       }}
                     >
@@ -341,7 +341,6 @@ export default function EventDetails() {
                           : full
                             ? "Join the waitlist"
                             : "Register for event"}
-                      {!closed && <ArrowUpRight size={17} />}
                     </button>
                   </>
                 )}
@@ -385,7 +384,7 @@ export default function EventDetails() {
                     to={"/admin/attendance?event=" + id}
                     onClick={() => setScope(e.organization_id ?? "")}
                   >
-                    Manage attendance <ArrowUpRight size={14} />
+                    Manage attendance
                   </Link>
                 )}
                 <button

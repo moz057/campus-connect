@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ImagePlus, Save, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ImagePlus, Save } from "lucide-react";
 import { useData } from "../contexts/DataContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useOrganizations } from "../contexts/OrganizationContext";
@@ -392,21 +392,21 @@ function EventEditor() {
                 />
               </Field>
               <small className="muted">
-                An image of your activity or campus works great. Use an image
-                you have permission to share.
+                Use a photo of the activity or venue that you have permission to
+                share.
               </small>
             </section>
             <div className="publish-note">
-              <h3>A little checklist</h3>
+              <h3>Before you publish</h3>
               <p>
-                Clear title. The right date. A welcoming description. You’re
-                ready to make something happen.
+                Check the title, date and venue, and tell students what to
+                expect and what to bring.
               </p>
               <button
                 className="button primary full-width"
                 disabled={busy || uploading}
               >
-                {id ? <Save size={16} /> : <ArrowUpRight size={16} />}{" "}
+                {id && <Save size={16} />}{" "}
                 {uploading
                   ? "Uploading…"
                   : busy
