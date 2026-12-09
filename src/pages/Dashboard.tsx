@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   Plus,
   ArrowUpRight,
+  ChevronRight,
   Megaphone,
   ScanLine,
   TrendingUp,
@@ -77,11 +78,8 @@ export default function Dashboard() {
             color: "pale-peach",
             detail: attendance.length + " checked in",
           },
-        ].map(({ label, value, icon: Icon, color, detail }) => (
+        ].map(({ label, value, detail }) => (
           <div className="panel metric-card" key={label}>
-            <span className={"stat-icon " + color}>
-              <Icon size={21} />
-            </span>
             <span className="metric-label">{label}</span>
             <strong>
               {typeof value === "number" ? value.toLocaleString() : value}
@@ -95,7 +93,7 @@ export default function Dashboard() {
           <div className="panel-header">
             <h2>Upcoming events</h2>
             <Link className="text-link" to="/events">
-              All events <ArrowUpRight size={14} />
+              All events
             </Link>
           </div>
           {upcoming.length ? (
@@ -179,7 +177,7 @@ export default function Dashboard() {
                 <strong>{title}</strong>
                 <small>{body}</small>
               </div>
-              <ArrowUpRight size={16} />
+              <ChevronRight size={16} aria-hidden="true" />
             </Link>
           ))}
         </aside>
@@ -187,7 +185,6 @@ export default function Dashboard() {
       <section className="panel">
         <div className="panel-header">
           <h2>Recent registrations</h2>
-          <span className="muted small-copy">The community is showing up.</span>
         </div>
         {registrations.length ? (
           <div className="table-scroll">

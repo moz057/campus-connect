@@ -74,7 +74,7 @@ export default function Ticket({
         <div className="ticket-header">
           <GraduationCap size={27} />
           <strong>CampusConnect</strong>
-          <span>YOUR CAMPUS PASS</span>
+          <span>Campus pass</span>
         </div>
         <div className="ticket-content">
           <span className="success-badge">
@@ -111,7 +111,7 @@ export default function Ticket({
           </p>
           {demo && (
             <small className="demo-ticket-note">
-              DEMO TICKET · No real event registration
+              Demo ticket, not a real registration
             </small>
           )}
           <button

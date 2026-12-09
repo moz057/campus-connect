@@ -175,7 +175,7 @@ export default function Layout() {
           </span>
           <span>
             Campus<span className="brand-connect">Connect</span>
-            <small>UNIVERSITY OF SAN CARLOS</small>
+            <small>University of San Carlos</small>
           </span>
         </Link>
         <button
@@ -187,7 +187,7 @@ export default function Layout() {
         >
           <X />
         </button>
-        <div className="nav-section-label">YOUR CAMPUS</div>
+        <div className="nav-section-label">Your campus</div>
         <nav>
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink
@@ -214,7 +214,7 @@ export default function Layout() {
         {organizer && (
           <>
             <div className="nav-section-label organization-label">
-              ORGANIZER TOOLS
+              Organizer tools
             </div>
             <nav>
               {[

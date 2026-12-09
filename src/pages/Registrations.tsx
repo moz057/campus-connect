@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Ticket as TicketIcon,
-  ArrowUpRight,
   MapPin,
   CalendarDays,
   Clock3,
@@ -40,7 +39,7 @@ export default function Registrations() {
         title="My registrations"
         action={
           <Link className="button primary" to="/events">
-            Find an event <ArrowUpRight size={16} />
+            Find an event
           </Link>
         }
       />
@@ -135,7 +134,7 @@ export default function Registrations() {
                       </p>
                     ))}
                   <Link to={"/events/" + e.id} className="text-link">
-                    Event details <ArrowUpRight size={14} />
+                    Event details
                   </Link>
                 </div>
               </article>
@@ -153,7 +152,7 @@ export default function Registrations() {
           }
           action={
             <Link to="/events" className="button primary">
-              Discover events <ArrowUpRight size={16} />
+              Discover events
             </Link>
           }
         />

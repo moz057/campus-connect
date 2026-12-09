@@ -1,12 +1,6 @@
 ﻿import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Bell,
-  CheckCheck,
-  Megaphone,
-  ArrowUpRight,
-  RefreshCw,
-} from "lucide-react";
+import { Bell, CheckCheck, Megaphone, RefreshCw } from "lucide-react";
 import { useData } from "../contexts/DataContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useOrganizations } from "../contexts/OrganizationContext";
@@ -279,7 +273,7 @@ export default function Notifications() {
                         item.unread && void mark(item.id, item.announcement)
                       }
                     >
-                      Open <ArrowUpRight size={14} />
+                      Open
                     </Link>
                   )}
                   {item.unread && (
