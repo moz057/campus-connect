@@ -15,11 +15,13 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarDays,
+  Heart,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
+import { useOrganizations } from "../contexts/OrganizationContext";
 import { categories } from "../lib/types";
-import { dateLabel, isClosed } from "../lib/utils";
+import { dateLabel, dayBucket, isClosed } from "../lib/utils";
 import EventCard from "../components/EventCard";
 import { Empty, Loading } from "../components/Common";
 type ListPosition = {
@@ -34,6 +36,11 @@ const listPositions = new Map<string, ListPosition>();
 export default function Discover() {
   const { demo } = useAuth();
   const { events, loading, error, refresh } = useData();
+  const { follows, following } = useOrganizations();
+  const { profile } = useAuth();
+  const followsAny = Boolean(
+    profile && follows.some((f) => f.student_id === profile.id),
+  );
   const [params, setParams] = useSearchParams();
   const { key, search } = useLocation();
   const navigationType = useNavigationType();
@@ -52,7 +59,8 @@ export default function Discover() {
     category = params.get("category") || "",
     organization = params.get("organization") || "",
     date = params.get("date") || "",
-    availability = params.get("availability") || "";
+    availability = params.get("availability") || "",
+    followed = followsAny && params.get("following") === "1";
   const previousCategory = useRef(category);
   const [month, setMonth] = useState(new Date());
 
@@ -111,6 +119,7 @@ export default function Discover() {
               .toLowerCase()
               .includes(q.toLowerCase())) &&
           (!category || e.category === category) &&
+          (!followed || following(e.organization_id)) &&
           (!organization ||
             e.organization
               .toLowerCase()
@@ -137,11 +146,21 @@ export default function Discover() {
                   !isClosed(e) &&
                   (e.filled || 0) >= e.capacity))),
       ),
-    [upcoming, q, category, organization, date, availability],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [upcoming, q, category, organization, date, availability, followed],
   );
   const hasFilters = Boolean(
-    q || category || organization || date || availability,
+    q || category || organization || date || availability || followed,
   );
+  const groups = filtered
+    .slice(0, limit)
+    .reduce<{ label: string; items: typeof filtered }[]>((list, e) => {
+      const label = dayBucket(e.start_time);
+      const last = list[list.length - 1];
+      if (last?.label === label) last.items.push(e);
+      else list.push({ label, items: [e] });
+      return list;
+    }, []);
   const discoveryState = {
     eventListSearch: params.toString(),
     fromEventList: true,
@@ -213,6 +232,20 @@ export default function Discover() {
                 <SlidersHorizontal size={16} />
                 Filters{(date || organization || availability) && <i />}
               </button>
+              {followsAny && (
+                <button
+                  type="button"
+                  className={
+                    "button filter-button following-filter " +
+                    (followed ? "selected" : "")
+                  }
+                  aria-pressed={followed}
+                  onClick={() => filter("following", followed ? "" : "1")}
+                >
+                  <Heart size={16} aria-hidden="true" />
+                  Following
+                </button>
+              )}
               <div className="view-toggle">
                 <button
                   aria-label="Grid view"
@@ -316,17 +349,43 @@ export default function Discover() {
                 </div>
               ) : filtered.length ? (
                 <>
-                  <div className={view === "grid" ? "event-grid" : "event-list"}>
-                    {filtered.slice(0, limit).map((e) => (
-                      <EventCard
-                        key={e.id}
-                        event={e}
-                        list={view === "list"}
-                        navigationState={discoveryState}
-                        onOpen={rememberPosition}
-                      />
-                    ))}
-                  </div>
+                  {groups.map((group) => (
+                    <section
+                      key={group.label}
+                      className={
+                        "event-day-group" +
+                        (group.label === "Today" ? " is-today" : "")
+                      }
+                      aria-label={group.label}
+                    >
+                      <h2 className="event-day-heading">
+                        <span>{group.label}</span>
+                        <small>
+                          {group.label === "Today" || group.label === "Tomorrow"
+                            ? dateLabel(group.items[0].start_time, {
+                                weekday: "long",
+                                month: "short",
+                                day: "numeric",
+                              })
+                            : group.items.length +
+                              (group.items.length === 1 ? " event" : " events")}
+                        </small>
+                      </h2>
+                      <div
+                        className={view === "grid" ? "event-grid" : "event-list"}
+                      >
+                        {group.items.map((e) => (
+                          <EventCard
+                            key={e.id}
+                            event={e}
+                            list={view === "list"}
+                            navigationState={discoveryState}
+                            onOpen={rememberPosition}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))}
                   {filtered.length > limit ? (
                     <button
                       className="button load-more"

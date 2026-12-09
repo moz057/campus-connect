@@ -1,13 +1,6 @@
 ﻿import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import {
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  MapPin,
-  Plus,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowRight, Plus, RefreshCw } from "lucide-react";
 import { useOrganizations, campusDate } from "../contexts/OrganizationContext";
 import { useData } from "../contexts/DataContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -26,7 +19,12 @@ import type {
   Organization,
   StudentSummary,
 } from "../lib/types";
-import { dateLabel, timeLabel } from "../lib/utils";
+import { dateLabel, initials } from "../lib/utils";
+import EventCard from "../components/EventCard";
+import {
+  FollowButton,
+  OrganizationLogo,
+} from "../components/OrganizationParts";
 
 function useAction() {
   const notify = useToast();
@@ -45,18 +43,6 @@ function useAction() {
     }
   }
   return { error, busy, run };
-}
-
-function OrganizationLogo({ organization }: { organization: Organization }) {
-  return (
-    <span className="organization-logo">
-      {organization.logo_url ? (
-        <img src={organization.logo_url} alt="" />
-      ) : (
-        <Building2 size={24} />
-      )}
-    </span>
-  );
 }
 
 function JoinOrganization({ organization }: { organization: Organization }) {
@@ -189,132 +175,203 @@ function MembershipReview() {
 
 export function OrganizationDirectory() {
   const { id } = useParams();
-  const { organizations, loading, error } = useOrganizations();
+  const { organizations, loading, error, statsFor, leadersOf, following } =
+    useOrganizations();
+  const { upgraded } = useOrganizations();
+  const { profile } = useAuth();
   const { events, loading: eventsLoading } = useData();
   if (loading) return <Loading />;
   if (error) return <ErrorMessage message={error} />;
-  if (id) {
-    const organization = organizations.find((org) => org.id === id);
-    if (!organization) return <Empty title="Organization not found" />;
-    const upcoming = events
+  const upcomingFor = (orgId: string) =>
+    events
       .filter(
         (event) =>
-          event.organization_id === id &&
+          event.organization_id === orgId &&
           !event.cancelled_at &&
           Date.parse(event.end_time) > Date.now(),
       )
       .sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time));
+  const coverFor = (organization: Organization) =>
+    organization.cover_url?.trim() ||
+    events.find((e) => e.organization_id === organization.id && e.banner_url)
+      ?.banner_url ||
+    "/images/campus.jpg";
+  const countLine = (orgId: string) => {
+    const { members, followers } = statsFor(orgId);
+    const upcoming = upcomingFor(orgId).length;
+    return [
+      members ? members + (members === 1 ? " member" : " members") : "",
+      followers
+        ? followers + (followers === 1 ? " follower" : " followers")
+        : "",
+      upcoming
+        ? upcoming + (upcoming === 1 ? " upcoming event" : " upcoming events")
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+  if (id) {
+    const organization = organizations.find((org) => org.id === id);
+    if (!organization) return <Empty title="Organization not found" />;
+    const upcoming = upcomingFor(id);
+    const leaders = leadersOf(id);
+    const counts = countLine(id);
     return (
       <>
         <Link to="/organizations" className="back-link">
           ← All organizations
         </Link>
-        <PageTitle
-          title={organization.name}
-          description={
-            organization.archived_at
-              ? "Archived organization"
-              : "Recognized student organization"
-          }
-        />
-        <section className="panel organization-card">
-          <OrganizationLogo organization={organization} />
-          {organization.description && (
-            <p className="preserve-lines">{organization.description}</p>
-          )}
-          {organization.faculty_adviser && (
-            <p>
-              Faculty adviser <strong>{organization.faculty_adviser}</strong>
-            </p>
-          )}
-          {organization.archived_at && (
-            <p>
-              Upcoming events were cancelled. Past registrations and attendance
-              remain available.
-            </p>
-          )}
-          <JoinOrganization key={organization.id} organization={organization} />
-        </section>
-        {!organization.archived_at && (
-          <section
-            className="panel organization-card"
-            aria-labelledby="organization-events"
-          >
-            <h2 id="organization-events">Upcoming events</h2>
-            {eventsLoading ? (
-              <Loading />
-            ) : upcoming.length ? (
-              <div className="organization-event-list">
-                {upcoming.map((event) => (
-                  <article className="organization-event" key={event.id}>
-                    <div>
-                      <h3>{event.title}</h3>
-                      <p>{event.description.trim().split(/\n\s*\n/, 1)[0]}</p>
-                      <div className="organization-event-meta">
-                        <span>
-                          <CalendarDays size={16} aria-hidden="true" />{" "}
-                          {dateLabel(event.start_time)} at{" "}
-                          {timeLabel(event.start_time)} PHT
-                        </span>
-                        <span>
-                          <MapPin size={16} aria-hidden="true" /> {event.venue}
-                        </span>
-                      </div>
-                    </div>
-                    <Link
-                      className="button"
-                      to={"/events/" + event.id}
-                      aria-label={"View event details for " + event.title}
-                    >
-                      View event details{" "}
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p>No upcoming events.</p>
+        <header className="organization-hero">
+          <div className="organization-cover">
+            <img src={coverFor(organization)} alt="" />
+          </div>
+          <div className="organization-hero-body">
+            <OrganizationLogo organization={organization} />
+            <div className="organization-hero-text">
+              <h1>{organization.name}</h1>
+              <p>
+                {organization.archived_at
+                  ? "Archived organization"
+                  : "Recognized student organization"}
+                {counts && " · " + counts}
+              </p>
+            </div>
+            <div className="organization-hero-actions">
+              <FollowButton organization={organization} />
+              <JoinOrganization
+                key={organization.id}
+                organization={organization}
+              />
+            </div>
+          </div>
+        </header>
+        <div className="organization-page">
+          <div className="organization-page-main">
+            {!organization.archived_at && (
+              <section aria-labelledby="organization-events">
+                <h2 id="organization-events" className="section-heading">
+                  Upcoming events
+                </h2>
+                {eventsLoading ? (
+                  <Loading />
+                ) : upcoming.length ? (
+                  <div className="event-grid organization-events-grid">
+                    {upcoming.map((event) => (
+                      <EventCard
+                        key={event.id}
+                        event={event}
+                        onOpen={() => {}}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="muted">
+                    No upcoming events.{" "}
+                    {upgraded &&
+                      profile?.role !== "admin" &&
+                      !following(id) &&
+                      "Follow to hear when they post one."}
+                  </p>
+                )}
+              </section>
             )}
-          </section>
-        )}
+            {organization.archived_at && (
+              <p className="panel organization-card">
+                Upcoming events were cancelled. Past registrations and
+                attendance remain available.
+              </p>
+            )}
+          </div>
+          <aside className="panel organization-about">
+            <h2>About</h2>
+            {organization.description ? (
+              <p className="preserve-lines">{organization.description}</p>
+            ) : (
+              <p className="muted">No description yet.</p>
+            )}
+            {organization.faculty_adviser && (
+              <>
+                <h3>Faculty adviser</h3>
+                <p>{organization.faculty_adviser}</p>
+              </>
+            )}
+            {leaders.length > 0 && (
+              <>
+                <h3>Officers</h3>
+                <ul className="organization-officers">
+                  {leaders.map((leader) => (
+                    <li key={leader.full_name + leader.position}>
+                      <span className="avatar small">
+                        {initials(leader.full_name)}
+                      </span>
+                      <span>
+                        <strong>{leader.full_name}</strong>
+                        <small>{leader.position}</small>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </aside>
+        </div>
       </>
     );
   }
   const active = organizations
     .filter((org) => !org.archived_at)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        Number(following(b.id)) - Number(following(a.id)) ||
+        a.name.localeCompare(b.name),
+    );
   return (
     <>
       <PageTitle
         title="Student organizations"
-        description="Find an organization, see its upcoming events, or request to join."
+        description="Follow an organization to hear about its events, or request to join."
       />
       {active.length ? (
         <div className="organization-grid">
-          {active.map((organization) => (
-            <article
-              className="panel organization-card directory-organization-card"
-              key={organization.id}
-            >
-              <OrganizationLogo organization={organization} />
-              <h2>
-                <Link to={"/organizations/" + organization.id}>
-                  {organization.name}
-                </Link>
-              </h2>
-              {organization.description && <p>{organization.description}</p>}
-              <div className="organization-card-actions">
-                <Link
-                  className="button"
-                  to={"/organizations/" + organization.id}
-                  aria-label={"View details for " + organization.name}
-                >
-                  View details <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <JoinOrganization organization={organization} />
-              </div>
-            </article>
-          ))}
+          {active.map((organization) => {
+            const counts = countLine(organization.id);
+            return (
+              <article
+                className="panel directory-organization-card"
+                key={organization.id}
+              >
+                <div className="directory-organization-cover">
+                  <img src={coverFor(organization)} alt="" loading="lazy" />
+                </div>
+                <div className="directory-organization-body">
+                  <OrganizationLogo organization={organization} />
+                  <h2>
+                    <Link to={"/organizations/" + organization.id}>
+                      {organization.name}
+                    </Link>
+                  </h2>
+                  {counts && <p className="organization-counts">{counts}</p>}
+                  {organization.description && (
+                    <p className="organization-description">
+                      {organization.description}
+                    </p>
+                  )}
+                  <div className="organization-card-actions">
+                    <FollowButton organization={organization} compact />
+                    <JoinOrganization organization={organization} />
+                    <Link
+                      className="text-link"
+                      to={"/organizations/" + organization.id}
+                      aria-label={"View details for " + organization.name}
+                    >
+                      View page <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       ) : (
         <Empty title="No recognized organizations yet" />
@@ -517,6 +574,7 @@ function OrganizationEditor({
     organization?.description ?? "",
   );
   const [logo, setLogo] = useState(organization?.logo_url ?? "");
+  const [cover, setCover] = useState(organization?.cover_url ?? "");
   const [adviser, setAdviser] = useState(organization?.faculty_adviser ?? "");
   const { run, busy, error } = useAction();
   return (
@@ -529,6 +587,7 @@ function OrganizationEditor({
             name: name.trim(),
             description: description.trim(),
             logo_url: logo.trim(),
+            cover_url: cover.trim(),
             faculty_adviser: adviser.trim(),
           });
           onSaved();
@@ -559,6 +618,16 @@ function OrganizationEditor({
             type="url"
             value={logo}
             onChange={(event) => setLogo(event.target.value)}
+          />
+        </Field>
+        <Field
+          label="Cover photo URL"
+          hint="A wide photo for the organization page. Event photos are used if empty."
+        >
+          <input
+            inputMode="url"
+            value={cover}
+            onChange={(event) => setCover(event.target.value)}
           />
         </Field>
         <div className="span-two">

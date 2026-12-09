@@ -88,6 +88,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     canManage,
     archiveOrganization: archive,
     addDemoNotices,
+    follows,
     refresh: refreshNotices,
   } = useOrganizations();
   const location = useLocation();
@@ -231,6 +232,54 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [state, demo]);
+  // Demo stand-in for the scheduled database job: reminders a day and an hour before.
+  useEffect(() => {
+    if (!demo || !user) return;
+    const check = () => {
+      let sent: string[] = [];
+      try {
+        sent = JSON.parse(localStorage.getItem("cc-reminders-sent") || "[]");
+      } catch {
+        sent = [];
+      }
+      const now = Date.now();
+      const due = state.registrations.flatMap((r) => {
+        if (r.user_id !== user || r.status !== "registered") return [];
+        const e = state.events.find((item) => item.id === r.event_id);
+        if (!e || e.cancelled_at) return [];
+        const until = Date.parse(e.start_time) - now;
+        if (until <= 0) return [];
+        const kind = until <= 3600000 ? "hour" : until <= 86400000 ? "day" : "";
+        const key = r.id + ":" + kind;
+        if (!kind || sent.includes(key) || sent.includes(r.id + ":hour"))
+          return [];
+        return [{ key, e, kind }];
+      });
+      if (!due.length) return;
+      addDemoNotices(
+        due.map(({ e, kind }) =>
+          notifyEvent(
+            user,
+            e,
+            "event_reminder",
+            kind === "hour" ? "Starts within the hour" : "Starts within a day",
+          ),
+        ),
+      );
+      try {
+        localStorage.setItem(
+          "cc-reminders-sent",
+          JSON.stringify([...sent, ...due.map((d) => d.key)].slice(-500)),
+        );
+      } catch {
+        // Reminders may repeat if browser storage is unavailable.
+      }
+    };
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo, user, state.registrations, state.events]);
   function requireProfile() {
     if (!profile) throw Error("Please log in to continue.");
     return profile;
@@ -581,6 +630,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
           ),
       );
     }
+    if (!existing && result.organization_id)
+      addDemoNotices(
+        follows
+          .filter(
+            (f) =>
+              f.organization_id === result.organization_id &&
+              f.student_id !== p.id,
+          )
+          .map((f) =>
+            notifyEvent(
+              f.student_id,
+              result,
+              "followed_organization_event",
+              "New event from " + result.organization,
+            ),
+          ),
+      );
     const capacityIncreased = existing && result.capacity > existing.capacity;
     const waiting = capacityIncreased ? waitlistFor(result.id) : [];
     const promoted =

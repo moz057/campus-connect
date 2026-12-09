@@ -96,3 +96,104 @@ export function localInput(iso: string) {
     .toISOString()
     .slice(0, 16);
 }
+// Calendar export. Times are written in UTC so every calendar app places them correctly.
+function calendarStamp(iso: string) {
+  return new Date(iso)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+}
+function eventUrl(e: CampusEvent, origin = window.location.origin) {
+  return origin + "/events/" + e.id;
+}
+export function googleCalendarUrl(e: CampusEvent, origin?: string) {
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: e.title,
+    dates: calendarStamp(e.start_time) + "/" + calendarStamp(e.end_time),
+    details: e.description.slice(0, 1200) + "\n\n" + eventUrl(e, origin),
+    location: e.venue,
+    ctz: campusZone,
+  });
+  return "https://calendar.google.com/calendar/render?" + params.toString();
+}
+const icsText = (value: string) =>
+  value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/([,;])/g, "\\$1");
+export function eventIcs(e: CampusEvent, origin?: string, now = new Date()) {
+  const url = eventUrl(e, origin);
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//CampusConnect//University of San Carlos//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:" + e.id + "@campusconnect",
+    "DTSTAMP:" + calendarStamp(now.toISOString()),
+    "DTSTART:" + calendarStamp(e.start_time),
+    "DTEND:" + calendarStamp(e.end_time),
+    "SUMMARY:" + icsText(e.title),
+    "LOCATION:" + icsText(e.venue),
+    "DESCRIPTION:" + icsText(e.description.slice(0, 1200) + "\n\n" + url),
+    "URL:" + url,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT1H",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:" + icsText(e.title),
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+export function downloadIcs(e: CampusEvent) {
+  const blob = new Blob([eventIcs(e)], {
+    type: "text/calendar;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download =
+    (e.title
+      .replace(/[^\w\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-") || "event") + ".ics";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+/** Opens the phone's share sheet (Messenger, etc.) when available, otherwise copies the link. */
+export async function shareEvent(e: CampusEvent): Promise<"shared" | "copied"> {
+  const url = eventUrl(e);
+  const text =
+    e.title + " · " + dateLabel(e.start_time) + ", " + timeLabel(e.start_time);
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: e.title, text, url });
+      return "shared";
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return "shared";
+    }
+  }
+  await navigator.clipboard.writeText(url);
+  return "copied";
+}
+/** Groups dates relative to today in Philippine time: Today, Tomorrow, This week, Next week, Later. */
+export function dayBucket(iso: string, now = new Date()) {
+  const key = (d: Date) =>
+    new Intl.DateTimeFormat("sv-SE", { timeZone: campusZone }).format(d);
+  const day = (k: string) => Date.parse(k + "T00:00:00Z") / 86400000;
+  const today = day(key(now));
+  const target = day(key(new Date(iso)));
+  const diff = target - today;
+  const weekday = new Date(key(now) + "T00:00:00Z").getUTCDay();
+  const toSunday = (7 - weekday) % 7;
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  if (diff <= toSunday) return "This week";
+  if (diff <= toSunday + 7) return "Next week";
+  return "Later";
+}
+export const eventHours = (e: CampusEvent) =>
+  Math.max(0, (Date.parse(e.end_time) - Date.parse(e.start_time)) / 3600000);

@@ -201,9 +201,14 @@ export default function Profile() {
               ) : (
                 <p>No approved memberships yet.</p>
               )}
-              <Link to="/organizations" className="text-link">
-                Browse organizations
-              </Link>
+              <div className="profile-links">
+                <Link to="/organizations" className="text-link">
+                  Browse organizations
+                </Link>
+                <Link to="/involvement" className="text-link">
+                  View my involvement record
+                </Link>
+              </div>
             </section>
           )}
         </section>

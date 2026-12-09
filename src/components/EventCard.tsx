@@ -5,7 +5,9 @@ import type { CampusEvent } from "../lib/types";
 import { dateLabel, timeLabel, isClosed } from "../lib/utils";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
+import { useOrganizations } from "../contexts/OrganizationContext";
 import { DateTile } from "./Common";
+import { OrganizationLogo } from "./OrganizationParts";
 
 const categoryPhotos: Partial<Record<string, string>> = {
   Technology: "/images/tech.jpg",
@@ -27,6 +29,8 @@ export default function EventCard({
 }) {
   const { profile } = useAuth();
   const { registrations } = useData();
+  const { organizations, following } = useOrganizations();
+  const org = organizations.find((o) => o.id === e.organization_id);
   const [failedBanner, setFailedBanner] = useState<string>();
   const registration = registrations.find(
     (r) =>
@@ -111,7 +115,16 @@ export default function EventCard({
           >
             {e.category}
           </span>
-          <span className="event-org">{e.organization}</span>
+          <span className="event-org">
+            <OrganizationLogo
+              organization={org ?? { name: e.organization, logo_url: "" }}
+              size="small"
+            />
+            <span>{e.organization}</span>
+            {following(e.organization_id) && (
+              <span className="following-tag">Following</span>
+            )}
+          </span>
         </div>
         <div className="event-card-bottom">
           <span className="slots">

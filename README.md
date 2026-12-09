@@ -158,3 +158,14 @@ Run the checks below in the browser demo or a disposable Supabase project. Use s
 - **Attendance** — Within two hours of a connected test event, scan or manually check in a confirmed registrant. Verify that wrong-event, waitlisted, cancelled, and replayed tickets are rejected. Demo check-in is available any time.
 
 The automated database tests apply the baseline, seed existing users and events, then apply the incremental migration in PGlite. They exercise RLS, appointment terms, nomination decisions, notification privacy and read receipts, and the original registration and check-in paths. The browser tests exercise demo workflows. They do not use the live database.
+## Follows, reminders, organization pages and involvement record
+
+Apply [202612090001_follows_reminders_org_pages.sql](supabase/migrations/202612090001_follows_reminders_org_pages.sql) after the walk-in events migration and before deploying the matching frontend. It adds:
+
+- **Follow an organization.** Students follow without approval. Follows are private to the student. When a followed organization publishes an event, followers get a notification. Discover has a **Following** filter.
+- **Organization pages.** A cover photo field (university admins set it in **Manage organizations**; event photos are used when it's empty), member and follower counts, and the current officers' names and positions for signed-in users. Student IDs are not shown.
+- **Event reminders.** `send_event_reminders()` sends an in-app notification a day before and an hour before each confirmed registration, once each. The migration schedules it every 10 minutes with `pg_cron`, which Supabase provides. If your database has no `pg_cron`, the migration prints a notice; schedule `select public.send_event_reminders();` another way. Reminders are in-app only; email reminders need an email provider.
+
+Without the migration everything that existed before keeps working, including saving organizations. Follow buttons, counts, officers, cover photo saving and reminders stay hidden or off until it runs.
+
+Frontend-only additions: **Add to calendar** (Google Calendar link or an `.ics` file for Apple Calendar and Outlook, with a one-hour alert), **Share this event** (the phone's share sheet, or copy link on desktop), **My involvement** (attended events, hours and positions, printable as a PDF), Discover grouped by Today / Tomorrow / This week / Next week / Later, and a bottom tab bar with a full-screen QR ticket on phones.

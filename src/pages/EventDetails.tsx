@@ -14,6 +14,8 @@ import {
   Ticket as TicketIcon,
   GraduationCap,
   Bell,
+  CalendarPlus,
+  Download,
 } from "lucide-react";
 import { useData } from "../contexts/DataContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -24,7 +26,14 @@ import {
   timeLabel,
   isClosed,
   parseRegistrationFormUrl,
+  downloadIcs,
+  googleCalendarUrl,
+  shareEvent,
 } from "../lib/utils";
+import {
+  FollowButton,
+  OrganizationLogo,
+} from "../components/OrganizationParts";
 import { Empty, Loading } from "../components/Common";
 import Ticket from "../components/Ticket";
 export default function EventDetails() {
@@ -52,7 +61,7 @@ export default function EventDetails() {
     announcements,
   } = useData();
   const { profile, demo } = useAuth();
-  const { canManage, setScope } = useOrganizations();
+  const { canManage, setScope, organizations } = useOrganizations();
   const notify = useToast();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false),
@@ -145,7 +154,25 @@ export default function EventDetails() {
           <h1 ref={heading} tabIndex={-1}>
             {e.title}
           </h1>
-          <p className="event-host">Hosted by {e.organization}</p>
+          <div className="event-host">
+            {(() => {
+              const org = organizations.find((o) => o.id === e.organization_id);
+              return org ? (
+                <>
+                  <Link
+                    to={"/organizations/" + org.id}
+                    className="event-host-link"
+                  >
+                    <OrganizationLogo organization={org} size="small" />
+                    <span>Hosted by {org.name}</span>
+                  </Link>
+                  <FollowButton organization={org} compact />
+                </>
+              ) : (
+                <span>Hosted by {e.organization}</span>
+              );
+            })()}
+          </div>
           <div className="detail-summary">
             <span>
               <CalendarDays size={16} aria-hidden="true" />
@@ -352,12 +379,36 @@ export default function EventDetails() {
                 </p>
               </>
             )}
+            {!e.cancelled_at && Date.parse(e.end_time) > Date.now() && (
+              <details className="calendar-menu">
+                <summary className="button subtle full-width">
+                  <CalendarPlus size={15} aria-hidden="true" />
+                  Add to calendar
+                </summary>
+                <div className="calendar-menu-options">
+                  <a
+                    href={googleCalendarUrl(e)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Google Calendar
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                  <button type="button" onClick={() => downloadIcs(e)}>
+                    Apple, Outlook or other (.ics)
+                    <Download size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </details>
+            )}
             <button
               className="button subtle full-width"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(window.location.href);
-                  notify("Event link copied.");
+                  if ((await shareEvent(e)) === "copied")
+                    notify(
+                      "Event link copied. Paste it in Messenger or anywhere.",
+                    );
                 } catch {
                   notify(
                     "Copy the address from your browser to share this event.",

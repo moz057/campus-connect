@@ -22,6 +22,7 @@ const EventDetails = lazy(() => import("./pages/EventDetails"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Registrations = lazy(() => import("./pages/Registrations"));
 const Profile = lazy(() => import("./pages/Profile"));
+const Involvement = lazy(() => import("./pages/Involvement"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -131,6 +132,14 @@ export default function App() {
                       element={
                         <Protected>
                           <Profile />
+                        </Protected>
+                      }
+                    />
+                    <Route
+                      path="involvement"
+                      element={
+                        <Protected>
+                          <Involvement />
                         </Protected>
                       }
                     />
