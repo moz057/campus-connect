@@ -16,6 +16,8 @@ import {
   Bell,
   CalendarPlus,
   Download,
+  XCircle,
+  TriangleAlert,
 } from "lucide-react";
 import { useData } from "../contexts/DataContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -57,6 +59,7 @@ export default function EventDetails() {
     loading,
     register,
     cancel,
+    attendance,
     deleteEvent,
     announcements,
   } = useData();
@@ -100,6 +103,23 @@ export default function EventDetails() {
     ),
     full = (e.filled || 0) >= e.capacity,
     closed = isClosed(e);
+  const attended = Boolean(
+    registration &&
+    attendance.some((a) => a.registration_id === registration.id),
+  );
+  const overlapping = registration
+    ? []
+    : registrations
+        .filter((r) => r.user_id === profile?.id && r.status !== "cancelled")
+        .map((r) => events.find((x) => x.id === r.event_id))
+        .filter(
+          (x): x is NonNullable<typeof x> =>
+            Boolean(x) &&
+            x!.id !== e.id &&
+            !x!.cancelled_at &&
+            Date.parse(x!.start_time) < Date.parse(e.end_time) &&
+            Date.parse(e.start_time) < Date.parse(x!.end_time),
+        );
   const walkIn = e.registration_required === false;
   const seatsLeft = Math.max(0, e.capacity - (e.filled ?? 0));
   const showsDemoRegistrationNote = demo && !registration && !closed;
@@ -295,28 +315,54 @@ export default function EventDetails() {
                         updates.
                       </p>
                     )}
-                    <button
-                      disabled={
-                        busy || new Date(e.start_time).getTime() <= Date.now()
-                      }
-                      className="button subtle full-width"
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "Cancel your registration for this event?",
-                          )
-                        )
-                          void act(
-                            () => cancel(e!.id),
-                            "Your registration has been cancelled.",
-                          );
-                      }}
-                    >
-                      Cancel registration
-                    </button>
+                    {new Date(e.start_time).getTime() > Date.now() &&
+                      !attended && (
+                        <button
+                          disabled={busy}
+                          className="button cancel-registration full-width"
+                          onClick={() => {
+                            const waitlisted =
+                              registration.status === "waitlisted";
+                            if (
+                              window.confirm(
+                                waitlisted
+                                  ? "Leave the waitlist for this event?"
+                                  : "Cancel your registration? Your seat goes to the next student on the waitlist.",
+                              )
+                            )
+                              void act(
+                                () => cancel(e!.id),
+                                waitlisted
+                                  ? "You left the waitlist."
+                                  : "Your registration has been cancelled.",
+                              );
+                          }}
+                        >
+                          <XCircle size={17} />
+                          {registration.status === "waitlisted"
+                            ? "Leave waitlist"
+                            : "Cancel registration"}
+                        </button>
+                      )}
                   </>
                 ) : (
                   <>
+                    {!closed && overlapping.length > 0 && (
+                      <p className="overlap-warning">
+                        <TriangleAlert size={15} />
+                        <span>
+                          This overlaps with{" "}
+                          {overlapping.map((x, i) => (
+                            <span key={x.id}>
+                              {i > 0 && ", "}
+                              <Link to={"/events/" + x.id}>{x.title}</Link>
+                            </span>
+                          ))}
+                          , which you already signed up for. If you only want
+                          to go to one, cancel the other.
+                        </span>
+                      </p>
+                    )}
                     {showsDemoRegistrationNote && (
                       <p
                         className="demo-registration-note"

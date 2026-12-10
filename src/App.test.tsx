@@ -203,6 +203,26 @@ describe("student workflows in the browser demo", () => {
     expect(
       screen.queryByRole("button", { name: "View my QR ticket" }),
     ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Leave waitlist" }));
+    expect(
+      await screen.findByRole("button", { name: "Join the waitlist" }),
+    ).toBeTruthy();
+  });
+
+  it("cancels a registration from My registrations", async () => {
+    window.history.replaceState({}, "", "/events/event-1");
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Register for event" }),
+    );
+    await screen.findByRole("button", { name: "View my QR ticket" });
+    cleanup();
+    window.history.replaceState({}, "", "/registrations");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull(),
+    );
   });
 
   it("publishes a walk-in stall without registration fields or actions", async () => {

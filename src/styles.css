@@ -871,6 +871,37 @@ a:focus-visible {
 .button.subtle:hover {
   background: var(--sunken);
 }
+.button.cancel-registration {
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+.button.cancel-registration:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.overlap-warning {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  background: var(--gold-soft);
+  color: var(--text-2);
+  font-size: var(--caption-size, 12px);
+  line-height: 1.45;
+}
+.overlap-warning svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold-ink);
+}
+.overlap-warning a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+}
 .button.small-button {
   padding: 8px 8px;
   min-height: 31px;
@@ -4217,9 +4248,17 @@ tr:hover td {
   .registration-item-action {
     padding-top: 16px;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .registration-item-action .button {
     min-height: 35px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .registration-item-action .success-badge,
+  .registration-item-action .waitlist-badge {
+    margin-right: auto;
   }
   .success-badge,
   .waitlist-badge,
