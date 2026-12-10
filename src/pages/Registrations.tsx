@@ -6,16 +6,43 @@ import {
   CalendarDays,
   Clock3,
   CheckCircle2,
+  XCircle,
 } from "lucide-react";
 import { useData } from "../contexts/DataContext";
 import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
 import { dateLabel, timeLabel } from "../lib/utils";
 import { Empty, Loading, PageTitle } from "../components/Common";
 import Ticket from "../components/Ticket";
 export default function Registrations() {
   const { profile } = useAuth();
-  const { registrations, events, attendance, loading } = useData();
+  const { registrations, events, attendance, loading, cancel } = useData();
+  const notify = useToast();
   const [tab, setTab] = useState("upcoming");
+  const [busyId, setBusyId] = useState("");
+  async function cancelRegistration(eventId: string, waitlisted: boolean) {
+    if (
+      !window.confirm(
+        waitlisted
+          ? "Leave the waitlist for this event?"
+          : "Cancel your registration? Your seat goes to the next student on the waitlist.",
+      )
+    )
+      return;
+    setBusyId(eventId);
+    try {
+      await cancel(eventId);
+      notify(
+        waitlisted
+          ? "You left the waitlist."
+          : "Your registration has been cancelled.",
+      );
+    } catch (err) {
+      notify((err as Error).message, true);
+    } finally {
+      setBusyId("");
+    }
+  }
   const [selected, setSelected] = useState("");
   const own = registrations.filter((r) => r.user_id === profile?.id);
   const visible = own.filter((r) => {
@@ -133,6 +160,27 @@ export default function Registrations() {
                         We’ll promote your registration when a spot opens.
                       </p>
                     ))}
+                  {!cancelled &&
+                    !checked &&
+                    new Date(e.start_time).getTime() > Date.now() && (
+                      <button
+                        className="button cancel-registration"
+                        disabled={busyId === e.id}
+                        onClick={() =>
+                          void cancelRegistration(
+                            e.id,
+                            r.status === "waitlisted",
+                          )
+                        }
+                      >
+                        <XCircle size={16} />
+                        {busyId === e.id
+                          ? "Cancelling…"
+                          : r.status === "waitlisted"
+                            ? "Leave waitlist"
+                            : "Cancel"}
+                      </button>
+                    )}
                   <Link to={"/events/" + e.id} className="text-link">
                     Event details
                   </Link>
